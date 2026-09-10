@@ -42,13 +42,10 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 10
 
+            ArchLogo {}
+
             Workspaces {
                 monitorName: bar.hlMonitor?.name ?? ""
-            }
-
-            ActiveWindow {
-                focusedHere: bar.hlMonitor?.focused ?? false
-                Layout.maximumWidth: 420
             }
         }
 
@@ -64,6 +61,8 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 8
 
+            WifiIndicator {}
+            BluetoothIndicator {}
             TrayWidget {}
             VolumeWidget {}
         }
