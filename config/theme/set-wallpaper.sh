@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Start hyprpaper and apply the wallpapers tracked in this repo.
 #
-# hyprpaper 0.8.4 does not read ~/.config/hypr/hyprpaper.conf on this system
-# (verbose logging never mentions the file, and every monitor reports
-# "has no target"), so each output is set over IPC instead, which works.
+# hyprpaper 0.8.4 ignores the `wallpaper =` lines in
+# ~/.config/hypr/hyprpaper.conf on this system (every monitor reports "has no
+# target"), so each output is set over IPC instead, which works. It does read
+# that file for `splash` and `ipc` though, so do not delete it -- without
+# `splash = false` a Hyprland splash quote is drawn over the wallpaper.
 #
 # Images live in <repo>/wallpapers/ so they travel with the dotfiles. Name one
 # default.<ext> to cover every monitor, or after an output (DP-1.png) to give
