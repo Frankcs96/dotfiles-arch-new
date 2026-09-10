@@ -36,7 +36,7 @@ sudo pacman -S --needed \
 ### 2. Clone and install
 
 ```bash
-git clone https://github.com/<you>/dotfiles ~/dotfiles
+git clone https://github.com/Frankcs96/dotfiles-arch-new ~/dotfiles
 ~/dotfiles/install.sh
 ```
 
@@ -83,14 +83,15 @@ git commit -m "Bump gaps to 8, add SUPER+F fullscreen"
 git push
 ```
 
-### First push only
+Remote: <https://github.com/Frankcs96/dotfiles-arch-new> (private).
 
-The repo has no remote yet. Authenticate once, then create it:
+### On a machine that has never pushed
+
+Authenticate once, then let gh handle git credentials:
 
 ```bash
 gh auth login                    # GitHub.com -> HTTPS -> web browser
-cd ~/dotfiles
-gh repo create dotfiles --private --source=. --push
+gh auth setup-git                # use gh as the git credential helper
 ```
 
 After that, `git push` on its own is enough.
