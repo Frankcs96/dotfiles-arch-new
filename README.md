@@ -132,6 +132,7 @@ what it produces:
 config/quickshell/Theme.qml      config/gtk-3.0/    config/kdeglobals
 config/hypr/colors.lua           config/gtk-4.0/    ~/.config/zsh/colors.zsh
 config/ghostty/themes/           config/hypr/monitors.lua   (machine-specific)
+~/.local/share/nvim/site/        (palette + symlinks to config/theme/nvim/)
 ```
 
 If `git status` ever shows one of these, something is wrong with `.gitignore` —
@@ -214,10 +215,19 @@ $EDITOR ~/.config/theme/phosphor.conf   # change a hex value
 ```
 
 That one palette drives the Quickshell bar and launcher, Hyprland border
-colours, the ghostty theme, GTK 3/4 stylesheets, and the KDE colour scheme.
+colours, the ghostty theme, the Neovim colorscheme, GTK 3/4 stylesheets, and
+the KDE colour scheme.
+
+The Neovim `phosphor` colorscheme (plus a matching lualine theme) is tracked
+Lua in `config/theme/nvim/`; `apply.sh` only generates its palette and links
+it all into `~/.local/share/nvim/site/`. The nvim config (a separate repo)
+selects it with a fallback, so it still works on machines without these
+dotfiles. To tweak which colour a highlight group gets, edit
+`config/theme/nvim/lua/phosphor/init.lua`.
 
 Already-running apps keep their old colours: new terminal windows pick it up,
-Quickshell hot-reloads, and GTK/Qt apps need restarting.
+Quickshell hot-reloads, `:colorscheme phosphor` reloads a running Neovim, and
+GTK/Qt apps need restarting.
 
 ---
 
