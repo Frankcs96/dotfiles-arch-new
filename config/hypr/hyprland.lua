@@ -457,6 +457,21 @@ hl.window_rule({
 	opacity = 0.8,
 })
 
+-- ...but solid while a full-screen app runs. Ghostty's shell integration
+-- titles the window with the command being run ("nvim foo.lua"), and a cwd
+-- ("~/dotfiles", "/etc", "…/a/b/c") at the prompt. Claude Code replaces it
+-- with its own "<spinner glyph> <task>" title, hence the non-ASCII branch.
+-- Title changes re-evaluate the rule, so it flips as apps start and exit.
+hl.window_rule({
+	name = "terminal-opacity-apps",
+	match = {
+		class = "^com\\.mitchellh\\.ghostty$",
+		title = "^((n?vim?|claude|lazygit|htop|man|less)( .*)?|[^\\x00-\\x7F…] .*)$",
+	},
+
+	opacity = 1.0,
+})
+
 -- Hyprland-run windowrule
 hl.window_rule({
 	name = "move-hyprland-run",
