@@ -413,6 +413,18 @@ hl.layer_rule({
     ignore_alpha = 0.1,
 })
 
+-- Terminal transparency.
+-- Ghostty's own `background-opacity` is ignored on this setup (GTK 4.22 +
+-- Ghostty 1.3.1 hands the compositor a fully opaque buffer), so the fade is
+-- done here instead. Unlike Ghostty's option this dims the text as well as
+-- the background, which is why the value is not pushed lower.
+hl.window_rule({
+    name  = "terminal-opacity",
+    match = { class = "^com\\.mitchellh\\.ghostty$" },
+
+    opacity = 0.8,
+})
+
 -- Hyprland-run windowrule
 hl.window_rule({
     name  = "move-hyprland-run",
