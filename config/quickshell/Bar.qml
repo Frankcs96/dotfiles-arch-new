@@ -61,6 +61,7 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 8
 
+            CpuWidget {}
             WifiIndicator {}
             BluetoothIndicator {}
             TrayWidget {}

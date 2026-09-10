@@ -17,7 +17,7 @@ Rectangle {
     implicitWidth: content.implicitWidth + 16
     implicitHeight: 22
     radius: Theme.radius
-    color: hover.hovered ? Theme.surface : "transparent"
+    color: hover.hovered || AudioPanel.visible ? Theme.surface : "transparent"
 
     Behavior on color { ColorAnimation { duration: 120 } }
 
@@ -46,13 +46,20 @@ Rectangle {
         }
     }
 
+    // Click opens the device/volume panel; middle-click is the quick mute
+    // toggle (same shortcut TrayWidget uses for an item's secondary action);
+    // the scroll wheel adjusts volume right here, no need to open anything.
     MouseArea {
         anchors.fill: parent
-        acceptedButtons: Qt.LeftButton
+        acceptedButtons: Qt.LeftButton | Qt.MiddleButton
         cursorShape: Qt.PointingHandCursor
 
-        onClicked: {
-            if (root.sink?.audio) root.sink.audio.muted = !root.sink.audio.muted;
+        onClicked: mouse => {
+            if (mouse.button === Qt.MiddleButton) {
+                if (root.sink?.audio) root.sink.audio.muted = !root.sink.audio.muted;
+            } else {
+                AudioPanel.toggle();
+            }
         }
 
         onWheel: wheel => {

@@ -404,7 +404,8 @@ hl.window_rule({
 -- })
 -- overlayLayerRule:set_enabled(false)
 
--- Blur the Quickshell launcher's backdrop, and the Wi-Fi/Bluetooth dropdowns'.
+-- Blur the Quickshell launcher's backdrop, and the quick panels' (Wi-Fi,
+-- Bluetooth, audio).
 hl.layer_rule({
     name  = "blur-launcher",
     match = { namespace = "^quickshell:launcher$" },
@@ -414,7 +415,7 @@ hl.layer_rule({
 })
 hl.layer_rule({
     name  = "blur-quick-panels",
-    match = { namespace = "^quickshell:(wifi|bluetooth)-panel$" },
+    match = { namespace = "^quickshell:(wifi|bluetooth|audio)-panel$" },
 
     blur       = true,
     ignore_alpha = 0.1,
