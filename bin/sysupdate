@@ -1,0 +1,340 @@
+#!/usr/bin/env bash
+#
+# sysupdate — snapshot, update and clean an Arch system on btrfs + snapper + limine.
+#
+# Order of operations:
+#   1. pre-flight checks (root, network, disk/ESP space)
+#   2. snapper "Pre-update" snapshot of / (add -a for /home too), flagged important
+#   3. pacman -Syu, then AUR via yay, then flatpak/firmware if present
+#   4. snapper "Post-update" snapshot
+#   5. cleanup: package cache, orphans, journal, snapper prune, fstrim
+#   6. sync limine boot entries so snapshots appear in the bootloader
+#
+# Usage: sysupdate [options]
+#   -y, --yes             non-interactive; assume yes (also removes orphans)
+#   -n, --no-aur          skip AUR updates
+#   -m, --mirrors         refresh mirrorlist with reflector first
+#   -o, --clean-orphans   remove orphaned packages without asking
+#   -a, --all-configs     snapshot every snapper config, not just / (adds /home)
+#   -s, --skip-snapshot   update without taking snapshots (not recommended)
+#   -h, --help            this help
+
+set -uo pipefail
+
+ASSUME_YES=0; DO_AUR=1; DO_MIRRORS=0; CLEAN_ORPHANS=0; DO_SNAPSHOT=1; ALL_CONFIGS=0
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        -y|--yes)           ASSUME_YES=1; CLEAN_ORPHANS=1 ;;
+        -n|--no-aur)        DO_AUR=0 ;;
+        -m|--mirrors)       DO_MIRRORS=1 ;;
+        -o|--clean-orphans) CLEAN_ORPHANS=1 ;;
+        -s|--skip-snapshot) DO_SNAPSHOT=0 ;;
+        -a|--all-configs)   ALL_CONFIGS=1 ;;
+        -h|--help)          sed -n '2,21p' "$0" | sed 's/^# \?//'; exit 0 ;;
+        *) echo "unknown option: $1 (try --help)" >&2; exit 2 ;;
+    esac
+    shift
+done
+
+# ---------------------------------------------------------------- output ----
+BOLD=$'\e[1m'; RED=$'\e[31m'; GRN=$'\e[32m'; YLW=$'\e[33m'; BLU=$'\e[34m'; RST=$'\e[0m'
+[[ -t 1 ]] || { BOLD=; RED=; GRN=; YLW=; BLU=; RST=; }
+
+WARNINGS=()
+step() { printf '\n%s==>%s %s%s%s\n' "$BLU" "$RST" "$BOLD" "$*" "$RST"; }
+info() { printf '  %s\n' "$*"; }
+ok()   { printf '  %s✓%s %s\n' "$GRN" "$RST" "$*"; }
+warn() { printf '  %s!%s %s\n' "$YLW" "$RST" "$*"; WARNINGS+=("$*"); }
+die()  { printf '\n%serror:%s %s\n' "$RED" "$RST" "$*" >&2; exit 1; }
+
+ask() {  # ask "question" -> 0 for yes
+    (( ASSUME_YES )) && return 0
+    [[ -t 0 ]] || return 1
+    local reply
+    read -rp "  ${*} [y/N] " reply
+    [[ ${reply,,} == y* ]]
+}
+
+# ------------------------------------------------------------ pre-flight ----
+(( EUID == 0 )) || die "run as root:  sudo sysupdate ${*}"
+
+# The unprivileged user we came from — yay and flatpak --user must not run as root.
+REAL_USER="${SUDO_USER:-}"
+[[ -z $REAL_USER || $REAL_USER == root ]] && DO_AUR=0
+
+step "Pre-flight checks"
+
+command -v pacman >/dev/null || die "pacman not found — this script is for Arch-based systems"
+
+if ! ping -c1 -W3 archlinux.org >/dev/null 2>&1 && \
+   ! ping -c1 -W3 1.1.1.1 >/dev/null 2>&1; then
+    die "no network connectivity"
+fi
+ok "network reachable"
+
+ROOT_FS=$(findmnt -no FSTYPE / 2>/dev/null)
+[[ $ROOT_FS == btrfs ]] || { warn "/ is $ROOT_FS, not btrfs — snapshots disabled"; DO_SNAPSHOT=0; }
+
+root_avail_mb=$(df -BM --output=avail / | tail -1 | tr -dc '0-9')
+info "free on /: $((root_avail_mb / 1024)) GiB"
+(( root_avail_mb > 3072 )) || die "less than 3 GiB free on / — free space before updating"
+
+if mountpoint -q /boot; then
+    esp_avail_mb=$(df -BM --output=avail /boot | tail -1 | tr -dc '0-9')
+    info "free on /boot (ESP): ${esp_avail_mb} MiB"
+    (( esp_avail_mb > 120 )) || warn "ESP is nearly full (${esp_avail_mb} MiB) — a kernel update may fail. Reduce MAX_SNAPSHOT_ENTRIES in /etc/default/limine."
+fi
+
+# Refuse to run while another pacman holds the db lock.
+[[ -e /var/lib/pacman/db.lck ]] && die "/var/lib/pacman/db.lck exists — another package manager is running"
+
+if [[ -f /var/run/reboot-required ]] || \
+   { [[ -e /usr/lib/modules ]] && ! [[ -d "/usr/lib/modules/$(uname -r)" ]]; }; then
+    warn "running kernel $(uname -r) no longer has its modules on disk — reboot as soon as possible"
+fi
+
+# --------------------------------------------------------- pre-snapshots ----
+STAMP=$(date '+%Y-%m-%d %H:%M')
+PRE_ROOT=""
+
+snapper_configs() {
+    local -a cfgs=()
+    mapfile -t cfgs < <(snapper --csvout --no-headers list-configs --columns config 2>/dev/null)
+    (( ${#cfgs[@]} )) || mapfile -t cfgs < <(ls -1 /etc/snapper/configs/ 2>/dev/null)
+    if (( ALL_CONFIGS )); then
+        printf '%s\n' "${cfgs[@]}"
+    else
+        # Only the config covering / — that is the one the bootloader can boot.
+        printf '%s\n' "${cfgs[@]}" | grep -Fx root || printf '%s\n' "${cfgs[0]}"
+    fi
+}
+
+snapshot_create() {  # snapshot_create <config> <description> -> prints number
+    snapper -c "$1" create \
+        --type single \
+        --cleanup-algorithm number \
+        --description "$2" \
+        --userdata "important=yes" \
+        --print-number 2>/dev/null
+}
+
+if (( DO_SNAPSHOT )); then
+    step "Creating pre-update snapshots"
+    command -v snapper >/dev/null || die "snapper not installed — run the setup script first"
+
+    while read -r cfg; do
+        [[ -n $cfg ]] || continue
+        num=$(snapshot_create "$cfg" "Pre-update $STAMP")
+        if [[ -n $num ]]; then
+            ok "$cfg → snapshot #$num  \"Pre-update $STAMP\""
+            [[ $cfg == root ]] && PRE_ROOT=$num
+        else
+            warn "could not create snapshot for config '$cfg'"
+        fi
+    done < <(snapper_configs)
+    [[ -n $PRE_ROOT ]] || warn "no root snapshot was created — you will not be able to roll back the system"
+else
+    step "Skipping snapshots (--skip-snapshot)"
+fi
+
+# --------------------------------------------------------------- mirrors ----
+if (( DO_MIRRORS )); then
+    step "Refreshing mirrorlist"
+    if command -v reflector >/dev/null; then
+        cp -a /etc/pacman.d/mirrorlist "/etc/pacman.d/mirrorlist.bak.$(date +%F)"
+        if reflector --latest 20 --protocol https --sort rate \
+                     --save /etc/pacman.d/mirrorlist; then
+            ok "mirrorlist updated (backup saved alongside it)"
+        else
+            warn "reflector failed; restoring previous mirrorlist"
+            cp -a "/etc/pacman.d/mirrorlist.bak.$(date +%F)" /etc/pacman.d/mirrorlist
+        fi
+    else
+        warn "reflector not installed — skipping mirror refresh"
+    fi
+fi
+
+# --------------------------------------------------------- the update it ----
+step "Updating official packages (pacman -Syu)"
+PACMAN_ARGS=(-Syu)
+(( ASSUME_YES )) && PACMAN_ARGS+=(--noconfirm)
+
+if pacman "${PACMAN_ARGS[@]}"; then
+    ok "official packages up to date"
+else
+    die "pacman -Syu failed — nothing was cleaned up. Roll back with:
+    snapper -c root undochange ${PRE_ROOT:-<pre>}..0
+  or boot the \"Pre-update $STAMP\" entry from the limine menu."
+fi
+
+if (( DO_AUR )) && command -v yay >/dev/null; then
+    step "Updating AUR packages (yay -Sua, as $REAL_USER)"
+    YAY_ARGS=(-Sua --removemake --cleanafter)
+    (( ASSUME_YES )) && YAY_ARGS+=(--noconfirm)
+    if sudo -u "$REAL_USER" yay "${YAY_ARGS[@]}"; then
+        ok "AUR packages up to date"
+    else
+        warn "yay reported an error — check the output above; official packages were still updated"
+    fi
+fi
+
+if command -v flatpak >/dev/null; then
+    step "Updating flatpaks"
+    FLATPAK_ARGS=(update)
+    (( ASSUME_YES )) && FLATPAK_ARGS+=(-y)
+    flatpak "${FLATPAK_ARGS[@]}" && ok "flatpaks up to date" || warn "flatpak update failed"
+fi
+
+if command -v fwupdmgr >/dev/null; then
+    step "Checking firmware updates"
+    fwupdmgr refresh --force >/dev/null 2>&1
+    if fwupdmgr get-updates >/dev/null 2>&1; then
+        warn "firmware updates are available — review with: fwupdmgr get-updates && fwupdmgr update"
+    else
+        ok "no firmware updates pending"
+    fi
+fi
+
+# -------------------------------------------------------- post-snapshots ----
+if (( DO_SNAPSHOT )); then
+    step "Creating post-update snapshots"
+    while read -r cfg; do
+        [[ -n $cfg ]] || continue
+        num=$(snapshot_create "$cfg" "Post-update $STAMP")
+        [[ -n $num ]] && ok "$cfg → snapshot #$num  \"Post-update $STAMP\"" \
+                      || warn "could not create post-update snapshot for '$cfg'"
+    done < <(snapper_configs)
+fi
+
+# --------------------------------------------------------------- cleanup ----
+step "Cleaning up"
+
+# Package cache: keep the 2 most recent versions of installed packages,
+# drop everything for packages that are no longer installed.
+if command -v paccache >/dev/null; then
+    paccache -rk2 -q  && ok "pacman cache trimmed to 2 versions per package"
+    paccache -ruk0 -q && ok "cached packages of removed software deleted"
+else
+    warn "paccache not installed (pacman-contrib) — package cache left untouched"
+fi
+
+if (( DO_AUR )) && command -v yay >/dev/null; then
+    sudo -u "$REAL_USER" yay -Sc --noconfirm >/dev/null 2>&1 \
+        && ok "yay build cache cleaned"
+fi
+
+# Orphans: packages installed as dependencies that nothing depends on any more.
+mapfile -t ORPHANS < <(pacman -Qtdq 2>/dev/null)
+if (( ${#ORPHANS[@]} )); then
+    info "orphaned packages (${#ORPHANS[@]}): ${ORPHANS[*]}"
+    if (( CLEAN_ORPHANS )) || ask "remove these orphaned packages?"; then
+        if pacman -Rns --noconfirm "${ORPHANS[@]}"; then
+            ok "removed ${#ORPHANS[@]} orphaned packages"
+        else
+            warn "orphan removal failed"
+        fi
+    else
+        info "left in place (remove later with: pacman -Rns \$(pacman -Qtdq))"
+    fi
+else
+    ok "no orphaned packages"
+fi
+
+# Journal: cap on-disk size and age.
+if command -v journalctl >/dev/null; then
+    journalctl --vacuum-size=250M --vacuum-time=4weeks >/dev/null 2>&1 \
+        && ok "systemd journal capped at 250 MiB / 4 weeks"
+fi
+
+# Old, unused snapshots, per each config's NUMBER_LIMIT / TIMELINE_LIMIT_*.
+if (( DO_SNAPSHOT )) && command -v snapper >/dev/null; then
+    for algo in number timeline empty-pre-post; do
+        snapper cleanup "$algo" >/dev/null 2>&1
+    done
+    ok "snapper pruned old snapshots (number/timeline/empty-pre-post)"
+fi
+
+# Stale temp files and crash dumps.
+find /var/tmp -mindepth 1 -maxdepth 1 -type f -mtime +30 -delete 2>/dev/null
+[[ -d /var/lib/systemd/coredump ]] && \
+    find /var/lib/systemd/coredump -mindepth 1 -type f -mtime +7 -delete 2>/dev/null
+ok "temp files and coredumps older than 30/7 days removed"
+
+# Discard unused blocks. The fs already mounts with discard=async, so this is
+# belt-and-braces for anything the async queue missed.
+if command -v fstrim >/dev/null; then
+    fstrim -a 2>/dev/null && ok "unused blocks discarded (fstrim)"
+fi
+
+# ----------------------------------------------------- bootloader entries ----
+step "Syncing bootloader entries"
+
+SYNCED=0
+if systemctl is-active --quiet limine-snapper-sync.service; then
+    # The daemon watches snapper and rewrites limine entries by itself; nudge it
+    # so we do not exit before the new entries are on the ESP.
+    systemctl reload-or-restart limine-snapper-sync.service 2>/dev/null
+    sleep 2
+    ok "limine-snapper-sync is running — snapshot entries refreshed"
+    SYNCED=1
+elif command -v limine-snapper-sync >/dev/null; then
+    limine-snapper-sync && { ok "limine snapshot entries regenerated"; SYNCED=1; }
+fi
+
+if command -v limine-mkinitcpio >/dev/null; then
+    limine-mkinitcpio >/dev/null 2>&1 && ok "limine kernel entries refreshed"
+    SYNCED=1
+fi
+
+(( SYNCED )) || warn "no limine/snapper integration found — snapshots will NOT appear in the boot menu. Run the setup script (arch-snapshot-boot-setup.sh) once to install it."
+
+if mountpoint -q /boot; then
+    esp_after=$(df -BM --output=avail /boot | tail -1 | tr -dc '0-9')
+    info "free on /boot after sync: ${esp_after} MiB"
+    (( esp_after > 100 )) || warn "ESP down to ${esp_after} MiB — lower MAX_SNAPSHOT_ENTRIES in /etc/default/limine"
+fi
+
+# ---------------------------------------------------------------- report ----
+step "System report"
+
+if command -v pacdiff >/dev/null; then
+    mapfile -t PACNEW < <(pacdiff -o 2>/dev/null)
+    if (( ${#PACNEW[@]} )); then
+        warn "${#PACNEW[@]} config files need merging — review with: sudo -E pacdiff"
+        printf '      %s\n' "${PACNEW[@]}"
+    else
+        ok "no .pacnew / .pacsave files pending"
+    fi
+fi
+
+mapfile -t FAILED < <(systemctl list-units --state=failed --no-legend --plain 2>/dev/null | awk '{print $1}')
+if (( ${#FAILED[@]} )); then
+    warn "${#FAILED[@]} failed systemd units: ${FAILED[*]}"
+else
+    ok "no failed systemd units"
+fi
+
+if [[ $ROOT_FS == btrfs ]]; then
+    info "btrfs usage:"
+    btrfs filesystem usage -h / 2>/dev/null | grep -E 'Device size|Free \(estimated\)|Used' | sed 's/^/      /'
+fi
+
+if (( DO_SNAPSHOT )); then
+    info "recent root snapshots:"
+    snapper -c root list --columns number,date,description 2>/dev/null | tail -6 | sed 's/^/      /'
+fi
+
+printf '\n'
+if (( ${#WARNINGS[@]} )); then
+    printf '%s==>%s %sFinished with %d warning(s):%s\n' "$YLW" "$RST" "$BOLD" "${#WARNINGS[@]}" "$RST"
+    printf '  %s!%s %s\n' "$YLW" "$RST" "${WARNINGS[@]}"
+else
+    printf '%s==>%s %sFinished cleanly.%s\n' "$GRN" "$RST" "$BOLD" "$RST"
+fi
+
+if [[ -n $PRE_ROOT ]]; then
+    printf '\n  Roll back the system with:  %ssnapper -c root undochange %s..0%s\n' "$BOLD" "$PRE_ROOT" "$RST"
+    printf '  Or pick %s"Pre-update %s"%s from the limine boot menu (Snapshots submenu).\n' "$BOLD" "$STAMP" "$RST"
+fi
+printf '\n'

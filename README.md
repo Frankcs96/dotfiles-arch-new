@@ -15,11 +15,16 @@ a muted phosphor-green accent. One file drives the colours of everything.
 | `config/ghostty/config` | Terminal |
 | `wallpapers/` | Wallpaper images, applied by `config/theme/set-wallpaper.sh` |
 | `home/.zshrc`, `home/.zprofile` | Shell |
+| `bin/sysupdate` | Snapshot, update and clean the system in one command |
+| `setup-snapshots.sh` | One-time setup for btrfs snapshots in the boot menu |
 | `install.sh` | Symlinks everything into place |
 
 Your live configs are **symlinks into this repo**. Editing
 `~/.config/hypr/hyprland.lua` edits `config/hypr/hyprland.lua` here — there is
 no copying step.
+
+Everything in `bin/` is symlinked into `~/.local/bin/`, so those scripts are on
+your PATH after `install.sh` runs.
 
 ---
 
@@ -155,6 +160,49 @@ Then, depending on what changed:
 
 When in doubt, `~/dotfiles/install.sh` is idempotent — re-running it links
 anything new and regenerates the theme.
+
+---
+
+## Updating and maintaining the system
+
+`sysupdate` takes a btrfs snapshot, updates everything, then cleans up. If an
+update goes wrong you can boot the snapshot straight from the limine menu.
+
+```bash
+sudo sysupdate          # interactive: asks before removing orphans
+sudo sysupdate -y       # unattended
+sudo sysupdate --help   # all options
+```
+
+It runs, in order: pre-flight checks (network, free space on `/` and the ESP,
+no pacman lock) → a `Pre-update` snapshot of `/` → `pacman -Syu` → AUR via yay →
+flatpaks and firmware if present → a `Post-update` snapshot → cleanup (package
+cache trimmed to 2 versions, orphans, journal capped, snapper pruned, fstrim) →
+regenerated limine boot entries. It finishes with a report of `.pacnew` files,
+failed units, btrfs usage and the exact rollback command.
+
+If `pacman -Syu` fails it stops immediately without cleaning up, and prints the
+snapshot number to roll back to.
+
+### One-time setup
+
+This only works once the bootloader knows about snapshots. On a fresh machine:
+
+```bash
+sudo ./setup-snapshots.sh
+```
+
+That installs `pacman-contrib`, `reflector`, `snap-pac` and the AUR packages
+`limine-mkinitcpio-hook` and `limine-snapper-sync`, tunes snapper retention,
+enables the timers, and generates the boot entries. **Reboot and confirm the
+limine menu shows a Snapshots section before relying on it.**
+
+Requirements: btrfs root with snapper configured, limine, and yay. The script
+checks all of this before changing anything.
+
+Each snapshot entry costs a kernel image on the ESP. `MAX_SNAPSHOT_ENTRIES` in
+`/etc/default/limine` caps how many appear — the setup script sets 5, or 3 if
+the ESP is tight.
 
 ---
 

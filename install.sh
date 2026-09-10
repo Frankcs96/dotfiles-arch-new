@@ -39,6 +39,12 @@ for f in "$DIR"/home/.*; do
   link "$f" "$HOME/$b"
 done
 
+echo "Linking executables..."
+for f in "$DIR"/bin/*; do
+  [ -f "$f" ] || continue
+  link "$f" "$HOME/.local/bin/$(basename "$f")"
+done
+
 # monitors.lua is machine-specific and gitignored; seed it once.
 if [ ! -e "$HOME/.config/hypr/monitors.lua" ]; then
   cp "$DIR/config/hypr/monitors.example.lua" "$HOME/.config/hypr/monitors.lua"
@@ -61,5 +67,6 @@ Remaining manual steps:
   2. Make zsh your login shell:
        chsh -s /usr/bin/zsh
   3. Edit ~/.config/hypr/monitors.lua for this machine (hyprctl monitors)
-  4. Log out and back in.
+  4. Make sure ~/.local/bin is on your PATH (home/.zshrc already does this).
+  5. Log out and back in.
 NOTE
