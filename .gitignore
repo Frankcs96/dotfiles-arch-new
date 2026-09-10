@@ -5,6 +5,7 @@ config/ghostty/themes/
 config/gtk-3.0/
 config/gtk-4.0/
 config/kdeglobals
+config/zsh/
 
 # Machine-specific
 config/hypr/monitors.lua

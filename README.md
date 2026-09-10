@@ -104,7 +104,7 @@ what it produces:
 
 ```
 config/quickshell/Theme.qml      config/gtk-3.0/    config/kdeglobals
-config/hypr/colors.lua           config/gtk-4.0/
+config/hypr/colors.lua           config/gtk-4.0/    ~/.config/zsh/colors.zsh
 config/ghostty/themes/           config/hypr/monitors.lua   (machine-specific)
 ```
 
