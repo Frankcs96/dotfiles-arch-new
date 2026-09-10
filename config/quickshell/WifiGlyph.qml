@@ -7,7 +7,8 @@ import QtQuick.Shapes
 Item {
     id: root
 
-    property int level: 0        // 0-3 lit arcs, innermost first
+    property real strength: 0    // 0.0-1.0, as Quickshell.Networking reports it
+    property int level: strength >= 0.8 ? 3 : strength >= 0.55 ? 2 : strength >= 0.3 ? 1 : 0   // 0-3 lit arcs, innermost first
     property bool connected: true
     property bool connecting: false   // pulses the dot instead of showing a level
     property color activeColor: Theme.fg

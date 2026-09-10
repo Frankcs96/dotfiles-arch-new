@@ -23,15 +23,6 @@ Rectangle {
     readonly property bool connecting: root.on && !root.active
         && device && device.state === ConnectionState.Connecting
 
-    readonly property int level: {
-        if (!root.active) return 0;
-        const s = root.active.signalStrength;
-        if (s >= 80) return 3;
-        if (s >= 55) return 2;
-        if (s >= 30) return 1;
-        return 0;
-    }
-
     visible: device !== null
     implicitWidth: icon.implicitWidth + 12
     implicitHeight: 22
@@ -58,7 +49,7 @@ Rectangle {
         id: icon
         anchors.centerIn: parent
         visible: !fallbackIcon.visible
-        level: root.level
+        strength: root.active ? root.active.signalStrength : 0
         connected: root.active !== null
         connecting: root.connecting
     }

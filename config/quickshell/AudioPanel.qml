@@ -66,7 +66,24 @@ PanelWindow {
     // Keep every listed node's audio properties live while the panel is open.
     PwObjectTracker { objects: root.sinks.concat(root.sources) }
 
-    function toggle() { root.visible ? root.dismiss() : root.reveal(); }
+    // Any click outside the panel (the bar included) makes Hyprland clear the
+    // grab, which closes it. When that click was on our own bar icon, its
+    // toggle() lands right after; ignore it rather than instantly reopening.
+    property real grabClearedAt: 0
+
+    HyprlandFocusGrab {
+        id: grab
+        windows: [root]
+        onCleared: {
+            root.grabClearedAt = Date.now();
+            root.dismiss();
+        }
+    }
+
+    function toggle() {
+        if (root.visible) root.dismiss();
+        else if (Date.now() - root.grabClearedAt > 300) root.reveal();
+    }
 
     function reveal() {
         const mon = Hyprland.focusedMonitor;
@@ -75,13 +92,12 @@ PanelWindow {
             if (match) root.screen = match;
         }
         root.visible = true;
+        grab.active = true;
     }
 
-    function dismiss() { root.visible = false; }
-
-    MouseArea {
-        anchors.fill: parent
-        onClicked: root.dismiss()
+    function dismiss() {
+        grab.active = false;
+        root.visible = false;
     }
 
     Rectangle {
