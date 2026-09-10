@@ -1,9 +1,7 @@
 # dotfiles
 
-Hyprland + Quickshell desktop on Arch, themed **Phosphor** — an elegant dark
-palette with a muted phosphor-green accent.
-
-![palette](https://img.shields.io/badge/accent-%235ef2a0-5ef2a0?style=flat-square)
+Hyprland + Quickshell desktop on Arch, themed **Phosphor** — a dark palette with
+a muted phosphor-green accent. One file drives the colours of everything.
 
 ## What's here
 
@@ -12,41 +10,146 @@ palette with a muted phosphor-green accent.
 | `config/theme/phosphor.conf` | **Single source of truth for all colours** |
 | `config/theme/apply.sh` | Generates every app's theme from that palette |
 | `config/hypr/hyprland.lua` | Hyprland (Lua config format) |
+| `config/hypr/monitors.example.lua` | Template for per-machine display layout |
 | `config/quickshell/` | Status bar + application launcher |
 | `config/ghostty/config` | Terminal |
-| `home/.zshrc` | Shell |
+| `home/.zshrc`, `home/.zprofile` | Shell |
+| `install.sh` | Symlinks everything into place |
 
-## Install
+Your live configs are **symlinks into this repo**. Editing
+`~/.config/hypr/hyprland.lua` edits `config/hypr/hyprland.lua` here — there is
+no copying step.
+
+---
+
+## Setting up a new machine
+
+### 1. Install the packages
+
+```bash
+sudo pacman -S --needed \
+  hyprland quickshell ghostty \
+  zsh zsh-completions zsh-autosuggestions zsh-syntax-highlighting \
+  papirus-icon-theme dolphin git
+```
+
+### 2. Clone and install
 
 ```bash
 git clone https://github.com/<you>/dotfiles ~/dotfiles
 ~/dotfiles/install.sh
 ```
 
-`install.sh` symlinks everything into place (backing up anything it replaces to
-`~/.dotfiles-backup/<timestamp>/`), seeds a machine-specific `monitors.lua`, and
-runs the theme generator. It is safe to re-run.
+`install.sh` symlinks every tracked file into place, backs up anything it
+replaces to `~/.dotfiles-backup/<timestamp>/`, seeds a machine-specific
+`monitors.lua`, and runs the theme generator. It is safe to re-run.
 
-## Theming
-
-One file drives the colours of the bar, launcher, window borders, terminal, GTK
-apps and Qt apps:
+### 3. Make zsh your login shell
 
 ```bash
-vim ~/.config/theme/phosphor.conf   # change a hex value
-~/.config/theme/apply.sh            # regenerate everything
+chsh -s /usr/bin/zsh
 ```
 
-Generated files are **not** tracked in git — they are rebuilt from the palette.
-That means `Theme.qml`, `hypr/colors.lua`, `ghostty/themes/phosphor`, the
-`gtk-3.0`/`gtk-4.0` stylesheets and `kdeglobals`.
+### 4. Set up the displays
 
-After changing the palette:
+`monitors.lua` is **not** tracked — every machine has different outputs. Find
+yours and edit the seeded file:
 
-- **kitty/ghostty** — new windows pick it up; existing ones need a restart
-- **Quickshell** — hot-reloads, but restart `qs` if you changed `icon_theme`
-  (Qt resolves the icon theme once at startup)
-- **Qt/GTK apps** — restart the app
+```bash
+hyprctl monitors          # look at the output names, e.g. eDP-1, DP-2
+$EDITOR ~/.config/hypr/monitors.lua
+```
+
+If you skip this, Hyprland auto-detects your displays and everything still
+works — you just won't have workspaces pinned to specific monitors.
+
+### 5. Log out and back in
+
+Needed for the login shell and for `QT_QPA_PLATFORMTHEME` to reach Qt apps.
+
+---
+
+## Pushing changes
+
+Because your configs are symlinks, edit them wherever you normally would, then
+commit from the repo:
+
+```bash
+cd ~/dotfiles
+git status                       # see what you changed
+git diff                         # review it
+git add -A
+git commit -m "Bump gaps to 8, add SUPER+F fullscreen"
+git push
+```
+
+### First push only
+
+The repo has no remote yet. Authenticate once, then create it:
+
+```bash
+gh auth login                    # GitHub.com -> HTTPS -> web browser
+cd ~/dotfiles
+gh repo create dotfiles --private --source=. --push
+```
+
+After that, `git push` on its own is enough.
+
+### What NOT to commit
+
+Generated files are gitignored on purpose — they're rebuilt from
+`phosphor.conf`, so tracking them would let the palette drift out of sync with
+what it produces:
+
+```
+config/quickshell/Theme.qml      config/gtk-3.0/    config/kdeglobals
+config/hypr/colors.lua           config/gtk-4.0/
+config/ghostty/themes/           config/hypr/monitors.lua   (machine-specific)
+```
+
+If `git status` ever shows one of these, something is wrong with `.gitignore` —
+don't force-add it.
+
+---
+
+## Pulling changes onto another machine
+
+```bash
+cd ~/dotfiles
+git pull
+```
+
+Then, depending on what changed:
+
+| What changed | What to run |
+|---|---|
+| An existing tracked file | Nothing — the symlink already points at it |
+| **New** files were added | `~/dotfiles/install.sh` (to link them) |
+| `phosphor.conf` (colours) | `~/.config/theme/apply.sh` |
+| `hyprland.lua` | `hyprctl reload` |
+| Quickshell `.qml` | Nothing — it hot-reloads |
+| `icon_theme` in the palette | `apply.sh`, then restart Quickshell: `pkill -x qs; setsid qs &` |
+| `.zshrc` | Open a new terminal, or `exec zsh` |
+
+When in doubt, `~/dotfiles/install.sh` is idempotent — re-running it links
+anything new and regenerates the theme.
+
+---
+
+## Changing the theme
+
+```bash
+$EDITOR ~/.config/theme/phosphor.conf   # change a hex value
+~/.config/theme/apply.sh                # regenerate everything
+```
+
+That one palette drives the Quickshell bar and launcher, Hyprland border
+colours, the ghostty theme, GTK 3/4 stylesheets, and the KDE colour scheme.
+
+Already-running apps keep their old colours: new terminal windows pick it up,
+Quickshell hot-reloads, and GTK/Qt apps need restarting.
+
+---
 
 ## Keybinds
 
@@ -62,26 +165,35 @@ Modifier is **SUPER**.
 | `SUPER + T` | Toggle split direction |
 | `SUPER + h/j/k/l` | Move focus |
 | `SUPER + SHIFT + h/j/k/l` | Move window |
-| `SUPER + CTRL + h/j/k/l` | Resize window (40px, repeats) |
+| `SUPER + CTRL + h/j/k/l` | Resize window (40px, key-repeats) |
 | `SUPER + 1-7` | Switch workspace |
 | `SUPER + SHIFT + 1-7` | Send window to workspace |
-| `SUPER + S` | Scratchpad |
+| `SUPER + S` / `SUPER + SHIFT + S` | Scratchpad / send to scratchpad |
+| `SUPER + LMB / RMB` drag | Move / resize window |
 
 Arrow keys mirror all the `hjkl` rows.
 
-## Per-machine bits
+---
 
-`config/hypr/monitors.lua` is **gitignored** — displays and workspace pinning
-differ per machine. `install.sh` seeds it from `monitors.example.lua`; edit it
-using `hyprctl monitors` to find your outputs. Hyprland falls back to
-auto-detecting displays if the file is missing.
+## Notes and gotchas
 
-## Notes
+- **Hyprland uses the Lua config format.** `hyprctl dispatch` from the CLI
+  therefore expects Lua, not the classic dispatcher names:
 
-- The Hyprland config uses the **Lua** format. `hyprctl dispatch` from the CLI
-  therefore expects Lua syntax:
-  `hyprctl dispatch 'hl.dsp.window.close()'`, not `hyprctl dispatch killactive`.
-- Ghostty runs a windowless daemon started at login so the first terminal opens
-  in ~0.10s instead of ~0.55s.
-- Qt apps are themed via `QT_QPA_PLATFORMTHEME=gtk3` (the `libqgtk3` plugin),
-  which makes them follow the GTK palette. No qt6ct needed.
+  ```bash
+  hyprctl dispatch 'hl.dsp.window.close()'      # correct
+  hyprctl dispatch killactive                   # fails to parse
+  ```
+
+- **Ghostty runs a windowless daemon** started at login
+  (`ghostty --initial-window=false`) so the first terminal opens in ~0.10s
+  instead of ~0.55s. `quit-after-last-window-closed = false` keeps it warm after
+  you close your last window.
+
+- **Qt apps are themed via `QT_QPA_PLATFORMTHEME=gtk3`** (the `libqgtk3`
+  plugin), which makes them follow the GTK palette. No qt6ct or
+  plasma-integration needed. A partial `kdeglobals` does nothing on its own —
+  Qt falls back to its light defaults for any key you omit.
+
+- **Restoring from a backup:** `install.sh` moves replaced files to
+  `~/.dotfiles-backup/<timestamp>/`, mirroring their paths under `$HOME`.
