@@ -42,14 +42,51 @@ alias ...='cd ../..'
 export PATH="$HOME/.local/bin:$PATH"
 export EDITOR="${EDITOR:-vim}"
 
-# ---- prompt: [user@host dir] with a phosphor-green git branch ----
+# ---- prompt ----------------------------------------------------------
+# Colours are NAMED (blue/red/cyan...), not hex, so they resolve through the
+# terminal's ANSI palette - which apply.sh generates from phosphor.conf.
+# Change the palette and this prompt follows automatically.
+
 autoload -Uz vcs_info
-precmd_vcs() { vcs_info }
-precmd_functions+=(precmd_vcs)
-zstyle ':vcs_info:git:*' formats ' %F{114}%b%f'
-zstyle ':vcs_info:*' enable git
 setopt PROMPT_SUBST
-PROMPT='%F{114}[%f%n@%m %F{250}%1~%f%F{114}]%f${vcs_info_msg_0_} %(?..%F{203}%?%f )%# '
+
+zstyle ':vcs_info:*'      enable git
+zstyle ':vcs_info:git:*'  check-for-changes true
+zstyle ':vcs_info:git:*'  stagedstr   '+'      # %c - staged changes
+zstyle ':vcs_info:git:*'  unstagedstr '*'      # %u - unstaged changes
+
+# Untracked-files marker. vcs_info only runs this hook when it already knows
+# we're in a work tree, so no `git rev-parse` guard is needed; and `ls-files`
+# stopping at the first hit beats piping a full `git status` to grep.
+zstyle ':vcs_info:git*+set-message:*' hooks git-untracked
++vi-git-untracked() {
+    [[ -n $(git ls-files --others --exclude-standard --directory \
+            --no-empty-directory 2>/dev/null | head -n1) ]] \
+        && hook_com[misc]='?'
+}
+
+#            (  ?*+   branch  )
+zstyle ':vcs_info:git:*' formats \
+    ' %F{blue}(%F{red}%m%u%c%F{magenta}%b%F{blue})%f'
+zstyle ':vcs_info:git:*' actionformats \
+    ' %F{blue}(%F{red}%m%u%c%F{magenta}%b%F{blue}|%F{yellow}%a%F{blue})%f'
+
+precmd_vcs_info() { vcs_info }
+precmd_functions+=( precmd_vcs_info )
+
+# Show user@host only over SSH, so a remote shell is never mistaken for local.
+if [[ -n $SSH_CONNECTION || -n $SSH_TTY ]]; then
+    _ctx='%F{white}%n%F{red}@%F{white}%m'
+else
+    _ctx='%F{white}F%F{red}C%F{white}S'
+fi
+
+# [FCS] ➜ dir (?*+branch)
+#   ➜ turns red and shows the exit status when a command fails
+PROMPT='%B%F{blue}[%f'"$_ctx"'%F{blue}]%f%b '
+PROMPT+='%(?.%B%F{green}➜%f%b.%B%F{red}➜%f%b %F{red}%?%f) '
+PROMPT+='%F{cyan}%c%f'
+PROMPT+='${vcs_info_msg_0_} '
 
 # ---- plugins (order matters: highlighting must load last) ----
 [[ -f /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]] \
