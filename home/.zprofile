@@ -1,0 +1,4 @@
+#
+# ~/.zprofile
+#
+[[ -f ~/.zshrc ]] && . ~/.zshrc
