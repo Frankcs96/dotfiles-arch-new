@@ -13,6 +13,7 @@ a muted phosphor-green accent. One file drives the colours of everything.
 | `config/hypr/monitors.example.lua` | Template for per-machine display layout |
 | `config/quickshell/` | Status bar + application launcher |
 | `config/ghostty/config` | Terminal |
+| `wallpapers/` | Wallpaper images, applied by `config/theme/set-wallpaper.sh` |
 | `home/.zshrc`, `home/.zprofile` | Shell |
 | `install.sh` | Symlinks everything into place |
 
@@ -63,7 +64,27 @@ $EDITOR ~/.config/hypr/monitors.lua
 If you skip this, Hyprland auto-detects your displays and everything still
 works — you just won't have workspaces pinned to specific monitors.
 
-### 5. Log out and back in
+### 5. Wallpapers
+
+Wallpapers live in `wallpapers/` in this repo, so they come down with the
+clone and are identical on every machine. `default.png` is a symlink to the
+image actually in use — swapping wallpapers is re-pointing it:
+
+```bash
+cp ~/Downloads/whatever.png ~/dotfiles/wallpapers/
+ln -sfn whatever.png ~/dotfiles/wallpapers/default.png
+~/.config/theme/set-wallpaper.sh
+```
+
+`default.<ext>` covers every monitor. To give one output its own image, name
+the file after the output instead — `DP-1.png` — which beats `default`. Both
+Hyprland startup and `apply.sh` run `set-wallpaper.sh`, so the choice sticks
+across reboots and theme re-applies.
+
+These are real image files in git, so keep an eye on repo size: prefer one
+wallpaper per resolution you actually use over a whole collection.
+
+### 6. Log out and back in
 
 Needed for the login shell and for `QT_QPA_PLATFORMTHEME` to reach Qt apps.
 
@@ -105,8 +126,7 @@ what it produces:
 ```
 config/quickshell/Theme.qml      config/gtk-3.0/    config/kdeglobals
 config/hypr/colors.lua           config/gtk-4.0/    ~/.config/zsh/colors.zsh
-config/ghostty/themes/           config/hypr/hyprpaper.conf
-~/.local/share/wallpapers/       config/hypr/monitors.lua   (machine-specific)
+config/ghostty/themes/           config/hypr/monitors.lua   (machine-specific)
 ```
 
 If `git status` ever shows one of these, something is wrong with `.gitignore` —
