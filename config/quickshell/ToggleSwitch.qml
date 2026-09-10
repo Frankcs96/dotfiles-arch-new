@@ -1,6 +1,6 @@
 import QtQuick
 
-// Small hand-drawn on/off pill, used by the Wi-Fi and Bluetooth panels.
+// Small hand-drawn on/off pill, used by the Wi-Fi panel.
 Item {
     id: root
 
