@@ -106,8 +106,10 @@ hl.env("QT_QPA_PLATFORMTHEME", "gtk3")
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
 	general = {
-		gaps_in = 5,
-		gaps_out = 20,
+		-- one gap everywhere: gaps_in is per side, so two neighbours sit
+		-- `gap` apart, the same distance as from the screen edge
+		gaps_in = math.floor(colors.gap / 2),
+		gaps_out = colors.gap,
 
 		border_size = 2,
 
@@ -132,24 +134,32 @@ hl.config({
 	},
 
 	decoration = {
-		rounding = 10,
+		rounding = colors.radius, -- shared with the bar, notifications and lock screen
 		rounding_power = 2,
 
 		-- Change transparency of focused and unfocused windows
 		active_opacity = 1.0,
 		inactive_opacity = 1.0,
 
+		-- Phosphor glow: the focused window gives off a faint green haze,
+		-- the rest keep a plain dark shadow.
 		shadow = {
 			enabled = true,
-			range = 4,
+			range = 18,
 			render_power = 3,
-			color = 0xee1a1a1a,
+			color = "rgba(" .. colors.accent .. "40)",
+			color_inactive = "rgba(00000088)",
 		},
 
+		-- Heavy enough that the wallpaper reads as frosted glass behind
+		-- translucent windows, and a little darker so text on top keeps its
+		-- contrast.
 		blur = {
 			enabled = true,
-			size = 3,
-			passes = 1,
+			size = 8,
+			passes = 3,
+			noise = 0.02,
+			brightness = 0.8,
 			vibrancy = 0.1696,
 		},
 	},
@@ -234,6 +244,9 @@ hl.config({
 	misc = {
 		force_default_wallpaper = 0, -- we set our own via hyprpaper
 		disable_hyprland_logo = true,
+		-- If hyprlock ever crashes, a fresh one can take the lock back over
+		-- instead of leaving the session stuck (relaunch it from a TTY).
+		allow_session_lock_restore = true,
 	},
 })
 
@@ -293,6 +306,7 @@ hl.bind(
 	mainMod .. " + M",
 	hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'")
 )
+hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd("pidof hyprlock || hyprlock")) -- lock screen
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 -- App launcher (Quickshell) -- Super+Space is primary, Super+R kept as an alias
