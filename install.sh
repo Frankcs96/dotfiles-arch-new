@@ -61,9 +61,10 @@ cat <<'NOTE'
 
 Remaining manual steps:
   1. Install packages (Arch):
-       sudo pacman -S --needed hyprland quickshell ghostty zsh zsh-completions \
-                               zsh-autosuggestions zsh-syntax-highlighting \
-                               papirus-icon-theme dolphin
+       sudo pacman -S --needed hyprland hyprlock quickshell ghostty dunst zsh \
+                               zsh-completions zsh-autosuggestions \
+                               zsh-syntax-highlighting papirus-icon-theme \
+                               ttf-jetbrains-mono dolphin
   2. Make zsh your login shell:
        chsh -s /usr/bin/zsh
   3. Edit ~/.config/hypr/monitors.lua for this machine (hyprctl monitors)

@@ -34,9 +34,9 @@ your PATH after `install.sh` runs.
 
 ```bash
 sudo pacman -S --needed \
-  hyprland quickshell ghostty \
+  hyprland hyprlock quickshell ghostty dunst \
   zsh zsh-completions zsh-autosuggestions zsh-syntax-highlighting \
-  papirus-icon-theme dolphin git
+  papirus-icon-theme ttf-jetbrains-mono dolphin git
 ```
 
 ### 2. Clone and install
@@ -133,6 +133,8 @@ config/quickshell/Theme.qml      config/gtk-3.0/    config/kdeglobals
 config/hypr/colors.lua           config/gtk-4.0/    ~/.config/zsh/colors.zsh
 config/ghostty/themes/           config/hypr/monitors.lua   (machine-specific)
 ~/.local/share/nvim/site/        (palette + symlinks to config/theme/nvim/)
+config/dunst/dunstrc             config/hypr/hyprlock.conf
+~/.local/share/phosphor/brave-theme/
 ```
 
 If `git status` ever shows one of these, something is wrong with `.gitignore` —
@@ -215,8 +217,16 @@ $EDITOR ~/.config/theme/phosphor.conf   # change a hex value
 ```
 
 That one palette drives the Quickshell bar and launcher, Hyprland border
-colours, the ghostty theme, the Neovim colorscheme, GTK 3/4 stylesheets, and
-the KDE colour scheme.
+colours and focus glow, the ghostty theme, the Neovim colorscheme, dunst
+notifications, the hyprlock lock screen, a Brave Origin theme, GTK 3/4
+stylesheets, and the KDE colour scheme. Its `radius` and `gap` metrics are
+shared too: window rounding and gaps, bar panels, notifications and the lock
+screen all read them, so they stay in step.
+
+The Brave theme is generated as an unpacked extension. Load it once: open
+`brave://extensions`, turn on **Developer mode**, **Load unpacked**, and pick
+`~/.local/share/phosphor/brave-theme`. After a palette change, press the
+theme's reload icon on that page.
 
 The Neovim `phosphor` colorscheme (plus a matching lualine theme) is tracked
 Lua in `config/theme/nvim/`; `apply.sh` only generates its palette and links
@@ -226,8 +236,9 @@ dotfiles. To tweak which colour a highlight group gets, edit
 `config/theme/nvim/lua/phosphor/init.lua`.
 
 Already-running apps keep their old colours: new terminal windows pick it up,
-Quickshell hot-reloads, `:colorscheme phosphor` reloads a running Neovim, and
-GTK/Qt apps need restarting.
+Quickshell hot-reloads, `:colorscheme phosphor` reloads a running Neovim,
+`hyprctl reload` picks up new `radius`/`gap` values, dunst restarts on its own,
+and GTK/Qt apps need restarting.
 
 ---
 
@@ -241,6 +252,7 @@ Modifier is **SUPER**.
 | `SUPER + Q` | Terminal |
 | `SUPER + E` | File manager |
 | `SUPER + C` | Close window |
+| `SUPER + Escape` | Lock screen |
 | `SUPER + V` | Toggle floating |
 | `SUPER + T` | Toggle split direction |
 | `SUPER + h/j/k/l` | Move focus |
