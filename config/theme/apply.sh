@@ -67,6 +67,23 @@ return {
 EOF
 say "~/.config/hypr/colors.lua" "ok"
 
+# ── wallpaper ─────────────────────────────────────────────────
+# One natively-rasterised image per monitor resolution, plus a matching
+# hyprpaper.conf. wallpaper.py queries hyprctl for what is connected.
+if command -v rsvg-convert >/dev/null 2>&1; then
+  while read -r png; do
+    [ -n "$png" ] && say "~/.local/share/wallpapers/$png" "ok"
+  done < <(python3 "$DIR/wallpaper.py" --all)
+  say "~/.config/hypr/hyprpaper.conf" "ok"
+  # Re-apply live so a palette change shows up immediately.
+  if pgrep -x hyprpaper >/dev/null 2>&1; then
+    pkill -x hyprpaper; sleep 1
+  fi
+  bash "$DIR/set-wallpaper.sh" >/dev/null 2>&1 || true
+else
+  say "wallpaper" "skipped (no rsvg-convert)"
+fi
+
 # ── zsh prompt palette ────────────────────────────────────────
 mkdir -p ~/.config/zsh
 cat > ~/.config/zsh/colors.zsh <<EOF

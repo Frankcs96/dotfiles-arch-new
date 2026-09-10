@@ -105,7 +105,8 @@ what it produces:
 ```
 config/quickshell/Theme.qml      config/gtk-3.0/    config/kdeglobals
 config/hypr/colors.lua           config/gtk-4.0/    ~/.config/zsh/colors.zsh
-config/ghostty/themes/           config/hypr/monitors.lua   (machine-specific)
+config/ghostty/themes/           config/hypr/hyprpaper.conf
+~/.local/share/wallpapers/       config/hypr/monitors.lua   (machine-specific)
 ```
 
 If `git status` ever shows one of these, something is wrong with `.gitignore` —
