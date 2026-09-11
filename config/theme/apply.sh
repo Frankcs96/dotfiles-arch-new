@@ -566,5 +566,18 @@ if command -v gsettings >/dev/null 2>&1; then
   say "gsettings color-scheme/icon-theme" "ok"
 fi
 
+# ── login screen (greetd) ─────────────────────────────────────
+# Runs as the greeter user from copies in /etc, so it cannot follow the
+# palette on its own; setup-greeter.sh refreshes them (needs root).
+GREETER_THEME=/etc/greetd/phosphor/quickshell/Theme.qml
+if [ -f "$GREETER_THEME" ]; then
+  if cmp -s "$GREETER_THEME" ~/.config/quickshell/Theme.qml; then
+    say "login screen (greetd)" "ok"
+  else
+    REPO="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../.." && pwd)"
+    say "login screen (greetd)" "stale: sudo $REPO/setup-greeter.sh"
+  fi
+fi
+
 echo
 echo "  Palette: $name   accent #$accent   bg #$bg"
