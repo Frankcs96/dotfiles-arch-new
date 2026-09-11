@@ -15,8 +15,8 @@ Item {
     property color dimColor: Theme.fgDim
     property color offColor: Theme.overlay
 
-    implicitWidth: 15
-    implicitHeight: 15
+    implicitWidth: 18
+    implicitHeight: 18
 
     readonly property color lit: root.connected ? root.activeColor : root.offColor
     readonly property color dim: root.connected ? root.dimColor : root.offColor

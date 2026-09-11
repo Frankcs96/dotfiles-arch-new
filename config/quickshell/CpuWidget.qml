@@ -30,11 +30,11 @@ Rectangle {
 
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            text: "CPU"
+            text: Theme.hasGlyphs ? "\uf2db" : "CPU"
             font.family: Theme.monoFont
-            font.pixelSize: 10
-            font.bold: true
-            color: Theme.overlay
+            font.pixelSize: Theme.hasGlyphs ? 15 : 10
+            font.bold: !Theme.hasGlyphs
+            color: Theme.fgFaint
         }
 
         Text {

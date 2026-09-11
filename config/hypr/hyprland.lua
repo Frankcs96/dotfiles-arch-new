@@ -443,6 +443,17 @@ hl.window_rule({
 -- })
 -- overlayLayerRule:set_enabled(false)
 
+-- The bar floats off the screen edge with a translucent background, so it
+-- needs the same frosted treatment the panels get -- otherwise it is the one
+-- surface showing the raw wallpaper through it.
+hl.layer_rule({
+	name = "blur-bar",
+	match = { namespace = "^quickshell:bar$" },
+
+	blur = true,
+	ignore_alpha = 0.1,
+})
+
 -- Blur the Quickshell launcher's backdrop, and the quick panels' (Wi-Fi,
 -- Bluetooth, audio).
 hl.layer_rule({

@@ -36,7 +36,7 @@ your PATH after `install.sh` runs.
 sudo pacman -S --needed \
   hyprland hyprlock quickshell ghostty dunst \
   zsh zsh-completions zsh-autosuggestions zsh-syntax-highlighting \
-  papirus-icon-theme ttf-jetbrains-mono dolphin git
+  papirus-icon-theme ttf-jetbrains-mono-nerd dolphin git fastfetch
 ```
 
 ### 2. Clone and install
@@ -235,7 +235,15 @@ $EDITOR ~/.config/theme/phosphor.conf   # change a hex value
 That one palette drives the Quickshell bar and launcher, Hyprland border
 colours and focus glow, the ghostty theme, the Neovim colorscheme, dunst
 notifications, the hyprlock lock screen, a Brave Origin theme, GTK 3/4
-stylesheets, and the KDE colour scheme. Its `radius` and `gap` metrics are
+stylesheets, the KDE colour scheme, and the fastfetch readout.
+
+### Text roles
+
+Three roles carry text, in descending emphasis: `fg` (primary), `fg_dim`
+(secondary) and `fg_faint` (hints, placeholders, captions). `overlay` is
+**not** one of them — at 1.98:1 against `bg` it is unreadable as text, and
+exists only for borders and hairlines. If something looks washed out, check
+whether it reached for `overlay` when it wanted `fg_faint`. Its `radius` and `gap` metrics are
 shared too: window rounding and gaps, bar panels, notifications and the lock
 screen all read them, so they stay in step.
 

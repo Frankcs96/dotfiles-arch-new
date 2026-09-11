@@ -244,7 +244,7 @@ PanelWindow {
                 horizontalAlignment: Text.AlignHCenter
                 font.family: Theme.font
                 font.pixelSize: 12
-                color: Theme.overlay
+                color: Theme.fgFaint
             }
 
             Text {
@@ -253,7 +253,7 @@ PanelWindow {
                 text: "Wi-Fi is off"
                 font.family: Theme.font
                 font.pixelSize: 12
-                color: Theme.overlay
+                color: Theme.fgFaint
             }
 
             Text {
@@ -262,7 +262,7 @@ PanelWindow {
                 text: "Scanning…"
                 font.family: Theme.font
                 font.pixelSize: 12
-                color: Theme.overlay
+                color: Theme.fgFaint
             }
 
             ListView {
@@ -360,7 +360,7 @@ PanelWindow {
                             font.pixelSize: 10
                             color: row.errorText ? Theme.red
                                 : row.modelData.connected ? Theme.accentDim
-                                : Theme.overlay
+                                : Theme.fgFaint
                         }
                     }
 
@@ -372,7 +372,7 @@ PanelWindow {
                         size: 12
                         visible: root.isSecured(row.modelData)
                         iconName: "object-locked-symbolic"
-                        color: Theme.overlay
+                        color: Theme.fgFaint
                     }
 
                     Text {
@@ -385,7 +385,7 @@ PanelWindow {
                         text: root.percent(row.modelData)
                         font.family: Theme.monoFont
                         font.pixelSize: 11
-                        color: row.modelData.connected ? Theme.fgDim : Theme.overlay
+                        color: row.modelData.connected ? Theme.fgDim : Theme.fgFaint
                     }
 
                     MouseArea {
@@ -473,7 +473,7 @@ PanelWindow {
                             elide: Text.ElideRight
                             font.family: Theme.font
                             font.pixelSize: 10
-                            color: Theme.overlay
+                            color: Theme.fgFaint
                         }
                     }
 
@@ -485,7 +485,7 @@ PanelWindow {
                         text: root.pending ? root.percent(root.pending) : ""
                         font.family: Theme.monoFont
                         font.pixelSize: 11
-                        color: Theme.overlay
+                        color: Theme.fgFaint
                     }
                 }
 
@@ -522,7 +522,7 @@ PanelWindow {
                             anchors.verticalCenter: parent.verticalCenter
                             text: "Password"
                             font: parent.font
-                            color: Theme.overlay
+                            color: Theme.fgFaint
                             visible: parent.text.length === 0
                         }
 

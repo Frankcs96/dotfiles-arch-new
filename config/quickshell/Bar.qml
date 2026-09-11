@@ -20,25 +20,37 @@ PanelWindow {
         right: true
     }
 
+    // Float the bar off the screen edges by the same gap windows use, so it
+    // reads as another tile in the layout rather than a chrome strip. The
+    // exclusive zone follows the margin automatically, which leaves exactly
+    // `gap` between the bar and the first window too.
+    margins {
+        top: Theme.gap
+        left: Theme.gap
+        right: Theme.gap
+    }
+
     implicitHeight: Theme.barHeight
     color: "transparent"
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.bg
+        radius: Theme.radius
 
-        // subtle bottom hairline
-        Rectangle {
-            anchors.bottom: parent.bottom
-            width: parent.width
-            height: 1
-            color: Theme.surface
-        }
+        // Translucent so the layer blur (see the `blur-bar` rule in
+        // hyprland.lua) frosts the wallpaper behind it, matching the
+        // launcher and the quick panels.
+        color: Qt.rgba(Theme.bgAlt.r, Theme.bgAlt.g, Theme.bgAlt.b, 0.72)
+
+        // Hairline edge: what sells the glass, and the one place `overlay`
+        // is still the right colour.
+        border.width: 1
+        border.color: Qt.rgba(Theme.overlay.r, Theme.overlay.g, Theme.overlay.b, 0.55)
 
         // ---- LEFT ----
         RowLayout {
             anchors.left: parent.left
-            anchors.leftMargin: 8
+            anchors.leftMargin: 10
             anchors.verticalCenter: parent.verticalCenter
             spacing: 10
 
@@ -57,9 +69,9 @@ PanelWindow {
         // ---- RIGHT ----
         RowLayout {
             anchors.right: parent.right
-            anchors.rightMargin: 8
+            anchors.rightMargin: 10
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 8
+            spacing: 6
 
             CpuWidget {}
             WifiIndicator {}

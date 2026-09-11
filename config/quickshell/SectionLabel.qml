@@ -15,6 +15,6 @@ Item {
         anchors.bottomMargin: 4
         font.family: Theme.font
         font.pixelSize: 11
-        color: Theme.overlay
+        color: Theme.fgFaint
     }
 }

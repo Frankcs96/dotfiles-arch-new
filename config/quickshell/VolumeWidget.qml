@@ -28,13 +28,19 @@ Rectangle {
         anchors.centerIn: parent
         spacing: 6
 
+        // Speaker glyph tracking the level; the text captions are the
+        // fallback for a machine without the patched font.
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            text: root.muted ? "MUTE" : "VOL"
+            text: {
+                if (!Theme.hasGlyphs) return root.muted ? "MUTE" : "VOL";
+                if (root.muted) return "\uf026";
+                return root.percent >= 50 ? "\uf028" : "\uf027";
+            }
             font.family: Theme.monoFont
-            font.pixelSize: 10
-            font.bold: true
-            color: root.muted ? Theme.red : Theme.overlay
+            font.pixelSize: Theme.hasGlyphs ? 15 : 10
+            font.bold: !Theme.hasGlyphs
+            color: root.muted ? Theme.red : Theme.fgFaint
         }
 
         Text {

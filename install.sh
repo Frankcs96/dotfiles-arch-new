@@ -64,7 +64,7 @@ Remaining manual steps:
        sudo pacman -S --needed hyprland hyprlock quickshell ghostty dunst zsh \
                                zsh-completions zsh-autosuggestions \
                                zsh-syntax-highlighting papirus-icon-theme \
-                               ttf-jetbrains-mono dolphin
+                               ttf-jetbrains-mono-nerd fastfetch dolphin
   2. Make zsh your login shell:
        chsh -s /usr/bin/zsh
   3. Edit ~/.config/hypr/monitors.lua for this machine (hyprctl monitors)

@@ -178,16 +178,8 @@ PanelWindow {
             width: parent.width
             height: 62
 
-            Text {
-                id: searchIcon
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.left: parent.left
-                anchors.leftMargin: 20
-                text: ""   // fallback below if no icon font
-                visible: false
-            }
-
-            // simple drawn magnifier, no icon-font dependency
+            // Nerd Font magnifier, falling back to a drawn one when the
+            // patched font is not installed.
             Item {
                 id: glass
                 anchors.verticalCenter: parent.verticalCenter
@@ -195,19 +187,33 @@ PanelWindow {
                 anchors.leftMargin: 20
                 width: 16; height: 16
 
-                Rectangle {
-                    width: 11; height: 11; radius: 6
-                    color: "transparent"
-                    border.width: 1.8
-                    border.color: Theme.overlay
+                Text {
+                    anchors.centerIn: parent
+                    visible: Theme.hasGlyphs
+                    text: "\uf002"
+                    font.family: Theme.monoFont
+                    font.pixelSize: 14
+                    color: Theme.fgFaint
                 }
-                Rectangle {
-                    x: 10; y: 10
-                    width: 6; height: 1.8
-                    radius: 1
-                    color: Theme.overlay
-                    rotation: 45
-                    transformOrigin: Item.Left
+
+                Item {
+                    anchors.fill: parent
+                    visible: !Theme.hasGlyphs
+
+                    Rectangle {
+                        width: 11; height: 11; radius: 6
+                        color: "transparent"
+                        border.width: 1.8
+                        border.color: Theme.fgFaint
+                    }
+                    Rectangle {
+                        x: 10; y: 10
+                        width: 6; height: 1.8
+                        radius: 1
+                        color: Theme.fgFaint
+                        rotation: 45
+                        transformOrigin: Item.Left
+                    }
                 }
             }
 
@@ -233,7 +239,7 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "Search applications…"
                     font: parent.font
-                    color: Theme.overlay
+                    color: Theme.fgFaint
                     visible: parent.text.length === 0
                 }
 
@@ -269,7 +275,7 @@ PanelWindow {
                 text: root.results.length
                 font.family: Theme.monoFont
                 font.pixelSize: 11
-                color: Theme.overlay
+                color: Theme.fgFaint
             }
 
             Rectangle {
@@ -402,7 +408,7 @@ PanelWindow {
                             visible: text.length > 0
                             font.family: Theme.font
                             font.pixelSize: 11
-                            color: Theme.overlay
+                            color: Theme.fgFaint
                             elide: Text.ElideRight
                         }
                     }
@@ -427,7 +433,7 @@ PanelWindow {
                 text: "No matches"
                 font.family: Theme.font
                 font.pixelSize: 13
-                color: Theme.overlay
+                color: Theme.fgFaint
             }
         }
 
@@ -452,7 +458,7 @@ PanelWindow {
                 text: "↑↓ navigate    ⏎ launch    esc close"
                 font.family: Theme.font
                 font.pixelSize: 11
-                color: Theme.overlay
+                color: Theme.fgFaint
             }
         }
     }

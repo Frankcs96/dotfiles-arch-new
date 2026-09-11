@@ -41,8 +41,8 @@ Rectangle {
         anchors.centerIn: parent
         visible: !root.on || (!root.active && !root.connecting)
         iconName: "network-wireless-disconnected-symbolic"
-        color: root.on ? Theme.fgDim : Theme.overlay
-        size: 15
+        color: root.on ? Theme.fgDim : Theme.fgFaint
+        size: 18
     }
 
     WifiGlyph {

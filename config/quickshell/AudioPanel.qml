@@ -185,7 +185,7 @@ PanelWindow {
                     text: Math.round((outRow.sink?.audio?.volume ?? 0) * 100) + "%"
                     font.family: Theme.monoFont
                     font.pixelSize: 11
-                    color: Theme.overlay
+                    color: Theme.fgFaint
                 }
             }
 
