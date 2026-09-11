@@ -17,8 +17,6 @@ a muted phosphor-green accent. One file drives the colours of everything.
 | `home/.zshrc`, `home/.zprofile` | Shell |
 | `bin/sysupdate` | Snapshot, update and clean the system in one command |
 | `setup-snapshots.sh` | One-time setup for btrfs snapshots in the boot menu |
-| `greeter/` | Login screen (greetd + Quickshell), laid out like the lock screen |
-| `setup-greeter.sh` | Installs the login screen; `--preview` shows it without installing |
 | `install.sh` | Symlinks everything into place |
 
 Your live configs are **symlinks into this repo**. Editing
@@ -162,7 +160,6 @@ Then, depending on what changed:
 | Quickshell `.qml` | Nothing — it hot-reloads |
 | `icon_theme` in the palette | `apply.sh`, then restart Quickshell: `pkill -x qs; setsid qs &` |
 | `.zshrc` | Open a new terminal, or `exec zsh` |
-| `greeter/`, wallpaper, palette, monitors | `sudo ~/dotfiles/setup-greeter.sh` (login screen only) |
 
 When in doubt, `~/dotfiles/install.sh` is idempotent — re-running it links
 anything new and regenerates the theme.
@@ -214,29 +211,17 @@ the ESP is tight.
 
 ## Login screen
 
-The login screen is a Quickshell greeter for greetd, laid out like the hyprlock
-lock screen — same clock, blurred wallpaper and password field — so logging in
-and unlocking look the same. It runs inside a bare Hyprland as the `greeter`
-user, with your `monitors.lua`, and replaces cosmic-greeter.
+greetd with its bundled text greeter, `agreety`: a plain username and password
+prompt on tty1 that starts Hyprland. `/etc/greetd/config.toml`:
 
-```bash
-./setup-greeter.sh --preview       # look at it now; Escape quits, passwords always fail
-sudo ./setup-greeter.sh            # install it and make greetd the display manager
-sudo ./setup-greeter.sh --revert   # go back to cosmic-greeter
+```toml
+[terminal]
+vt = 1
+
+[default_session]
+command = "agreety --cmd start-hyprland"
+user = "greeter"
 ```
-
-The `greeter` user cannot read your home, so setup copies the QML, `Theme.qml`,
-`colors.lua`, `monitors.lua` and the wallpaper into `/etc/greetd/phosphor`
-instead of symlinking. Re-run `sudo ./setup-greeter.sh` after changing the
-palette, wallpaper or monitors; `apply.sh` says when the copy is stale.
-
-The keyboard layout is set on its own in `greeter/hyprland.lua` — keep it in
-step with the `input` block in `hyprland.lua`, or the password you type at login
-is not the one you think.
-
-If the login screen ever fails to come up, Ctrl+Alt+F2 gives a text console:
-log in there and run `sudo ~/dotfiles/setup-greeter.sh --revert`. Logs are in
-`/var/lib/phosphor-greeter/`.
 
 ---
 
@@ -249,8 +234,7 @@ $EDITOR ~/.config/theme/phosphor.conf   # change a hex value
 
 That one palette drives the Quickshell bar and launcher, Hyprland border
 colours and focus glow, the ghostty theme, the Neovim colorscheme, dunst
-notifications, the hyprlock lock screen, the login screen (via
-`setup-greeter.sh`, see [Login screen](#login-screen)), a Brave Origin theme, GTK 3/4
+notifications, the hyprlock lock screen, a Brave Origin theme, GTK 3/4
 stylesheets, and the KDE colour scheme. Its `radius` and `gap` metrics are
 shared too: window rounding and gaps, bar panels, notifications and the lock
 screen all read them, so they stay in step.
