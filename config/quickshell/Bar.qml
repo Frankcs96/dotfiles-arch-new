@@ -49,6 +49,7 @@ PanelWindow {
 
         // ---- LEFT ----
         RowLayout {
+            id: leftRow
             anchors.left: parent.left
             anchors.leftMargin: 10
             anchors.verticalCenter: parent.verticalCenter
@@ -60,6 +61,17 @@ PanelWindow {
                 monitorName: bar.hlMonitor?.name ?? ""
             }
 
+        }
+
+        // ---- MEDIA ----
+        // Centred in the gap between the workspaces and the clock, mirroring
+        // the tray on the other side.
+        MediaWidget {
+            anchors.verticalCenter: parent.verticalCenter
+            x: {
+                const gapStart = leftRow.x + leftRow.width;
+                return gapStart + (clock.x - gapStart - width) / 2;
+            }
         }
 
         // ---- CENTER ----
