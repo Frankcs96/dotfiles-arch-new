@@ -26,7 +26,7 @@ PanelWindow {
     }
 
     anchors { top: true; right: true }
-    margins { top: Theme.barHeight + 6; right: 8 }
+    margins { top: 6; right: 8 }
     exclusiveZone: 0
     implicitWidth: panelWidth
     implicitHeight: content.height
