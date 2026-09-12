@@ -65,6 +65,24 @@ for f in "$DIR"/bin/*; do
 done
 prune "$HOME/.local/bin"
 
+# The bar draws its own Bluetooth indicator, so blueman-applet should keep
+# running -- it owns the pairing agent, auto-connect and profile switching --
+# without also publishing a tray icon that duplicates it. Appends to the plugin
+# list rather than replacing it, so any other disabled plugin survives.
+if command -v gsettings >/dev/null 2>&1 && gsettings list-schemas 2>/dev/null | grep -qx org.blueman.general; then
+  cur="$(gsettings get org.blueman.general plugin-list 2>/dev/null || echo '@as []')"
+  case "$cur" in
+    *"'!StatusNotifierItem'"*)
+      echo "  = blueman tray icon already off" ;;
+    "@as []"|"[]")
+      gsettings set org.blueman.general plugin-list "['!StatusNotifierItem']"
+      echo "  + blueman tray icon off (the bar has its own indicator)" ;;
+    *)
+      gsettings set org.blueman.general plugin-list "${cur%]}, '!StatusNotifierItem']"
+      echo "  + blueman tray icon off (the bar has its own indicator)" ;;
+  esac
+fi
+
 # monitors.lua is machine-specific and gitignored; seed it once.
 if [ ! -e "$HOME/.config/hypr/monitors.lua" ]; then
   cp "$DIR/config/hypr/monitors.example.lua" "$HOME/.config/hypr/monitors.lua"
@@ -84,10 +102,12 @@ Remaining manual steps:
        sudo pacman -S --needed hyprland hyprlock quickshell ghostty dunst zsh \
                                zsh-completions zsh-autosuggestions \
                                zsh-syntax-highlighting papirus-icon-theme \
-                               ttf-jetbrains-mono-nerd fastfetch dolphin
+                               ttf-jetbrains-mono-nerd fastfetch dolphin \
+                               bluez bluez-utils blueman
   2. Make zsh your login shell:
        chsh -s /usr/bin/zsh
   3. Edit ~/.config/hypr/monitors.lua for this machine (hyprctl monitors)
   4. Make sure ~/.local/bin is on your PATH (home/.zshrc already does this).
-  5. Log out and back in.
+  5. Enable Bluetooth: sudo systemctl enable --now bluetooth
+  6. Log out and back in (blueman-applet picks up its plugin list then).
 NOTE
