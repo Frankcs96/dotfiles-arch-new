@@ -26,8 +26,8 @@ PanelWindow {
     // `gap` between the bar and the first window too.
     margins {
         top: 0
-        left: Theme.gap
-        right: Theme.gap
+        left: 0
+        right: 0
     }
 
     implicitHeight: Theme.barHeight
