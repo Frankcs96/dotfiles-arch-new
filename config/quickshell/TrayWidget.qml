@@ -56,13 +56,33 @@ RowLayout {
                 Behavior on colorizationColor { ColorAnimation { duration: 120 } }
             }
 
+            // Most tray apps put their real interface behind the right-click
+            // menu -- pausing a sync, picking a server, quitting. SNI exposes
+            // it as a DBus menu object, which QsMenuAnchor can open against
+            // this pill.
+            QsMenuAnchor {
+                id: menu
+                menu: item.modelData.menu
+                anchor.item: item
+                anchor.edges: Edges.Bottom
+                anchor.gravity: Edges.Bottom
+            }
+
             MouseArea {
                 anchors.fill: parent
-                acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+                acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
                 cursorShape: Qt.PointingHandCursor
                 onClicked: mouse => {
-                    if (mouse.button === Qt.MiddleButton) item.modelData.secondaryActivate();
-                    else item.modelData.activate();
+                    // `onlyMenu` is the app saying it has no activate action at
+                    // all, so a left click there must open the menu or the icon
+                    // does nothing whatsoever.
+                    if (mouse.button === Qt.RightButton || item.modelData.onlyMenu) {
+                        if (item.modelData.hasMenu) menu.open();
+                    } else if (mouse.button === Qt.MiddleButton) {
+                        item.modelData.secondaryActivate();
+                    } else {
+                        item.modelData.activate();
+                    }
                 }
             }
         }
