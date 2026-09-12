@@ -15,7 +15,12 @@ Rectangle {
         : percent >= 70 ? Theme.yellow
         : Theme.fg
 
-    implicitWidth: content.implicitWidth + 27
+    // Reserve room for the widest possible reading ("100%") so the widget
+    // never resizes -- and shoves its neighbours -- as the digit count
+    // changes. The icon+number stay tight and flush to the right edge; any
+    // slack from a narrower reading lands on the left, where there's no
+    // adjacent widget for it to visually separate from.
+    implicitWidth: iconText.implicitWidth + content.spacing + percentMetrics.advanceWidth + 27
     implicitHeight: 37
     radius: Theme.radius
     color: hover.hovered ? Theme.surface : "transparent"
@@ -26,10 +31,13 @@ Rectangle {
 
     Row {
         id: content
-        anchors.centerIn: parent
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.right: parent.right
+        anchors.rightMargin: 13.5
         spacing: 11
 
         Text {
+            id: iconText
             anchors.verticalCenter: parent.verticalCenter
             text: Theme.hasGlyphs ? "\uf2db" : "CPU"
             font.family: Theme.monoFont
@@ -39,12 +47,19 @@ Rectangle {
         }
 
         Text {
+            id: percentText
             anchors.verticalCenter: parent.verticalCenter
             text: Math.round(root.percent) + "%"
             font.family: Theme.monoFont
             font.pixelSize: 20
             color: root.valueColor
         }
+    }
+
+    TextMetrics {
+        id: percentMetrics
+        font: percentText.font
+        text: "100%"
     }
 
     Process {
