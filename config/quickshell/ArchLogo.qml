@@ -7,8 +7,8 @@ import Quickshell.Io
 Item {
     id: root
 
-    implicitWidth: 34
-    implicitHeight: 22
+    implicitWidth: 44
+    implicitHeight: 28
 
     Rectangle {
         anchors.fill: parent
@@ -20,8 +20,8 @@ Item {
     Image {
         id: mark
         anchors.centerIn: parent
-        width: 15
-        height: 15
+        width: 19
+        height: 19
         source: Qt.resolvedUrl("assets/arch-logo.svg")
         sourceSize: Qt.size(60, 60)
         fillMode: Image.PreserveAspectFit

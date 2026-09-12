@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Quickshell.Io
 
 // Overall CPU load, sampled from /proc/stat (same technique as `top`: percent
@@ -14,8 +15,8 @@ Rectangle {
         : percent >= 70 ? Theme.yellow
         : Theme.fg
 
-    implicitWidth: content.implicitWidth + 16
-    implicitHeight: 22
+    implicitWidth: content.implicitWidth + 20
+    implicitHeight: 28
     radius: Theme.radius
     color: hover.hovered ? Theme.surface : "transparent"
 
@@ -26,22 +27,22 @@ Rectangle {
     Row {
         id: content
         anchors.centerIn: parent
-        spacing: 6
+        spacing: 8
 
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: Theme.hasGlyphs ? "\uf2db" : "CPU"
             font.family: Theme.monoFont
-            font.pixelSize: Theme.hasGlyphs ? 15 : 10
+            font.pixelSize: Theme.hasGlyphs ? 17 : 13
             font.bold: !Theme.hasGlyphs
-            color: Theme.fgFaint
+            color: Theme.fg
         }
 
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: Math.round(root.percent) + "%"
             font.family: Theme.monoFont
-            font.pixelSize: 12
+            font.pixelSize: 15
             color: root.valueColor
         }
     }
@@ -73,5 +74,13 @@ Rectangle {
         repeat: true
         triggeredOnStart: true
         onTriggered: proc.running = true
+    }
+
+    // btop is a TUI, so it needs a terminal to live in -- exec'd bare it exits
+    // immediately with nowhere to draw.
+    MouseArea {
+        anchors.fill: parent
+        cursorShape: Qt.PointingHandCursor
+        onClicked: Quickshell.execDetached(["ghostty", "-e", "btop"])
     }
 }

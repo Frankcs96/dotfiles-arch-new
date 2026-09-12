@@ -75,6 +75,7 @@ PanelWindow {
 
             CpuWidget {}
             WifiIndicator {}
+            BluetoothIndicator {}
             TrayWidget {}
             VolumeWidget {}
         }

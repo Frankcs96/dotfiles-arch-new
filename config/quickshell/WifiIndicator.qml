@@ -24,8 +24,8 @@ Rectangle {
         && device && device.state === ConnectionState.Connecting
 
     visible: device !== null
-    implicitWidth: icon.implicitWidth + 12
-    implicitHeight: 22
+    implicitWidth: icon.implicitWidth + 16
+    implicitHeight: 28
     radius: Theme.radius
     color: hover.hovered || WifiPanel.visible ? Theme.surface : "transparent"
 
@@ -33,25 +33,16 @@ Rectangle {
 
     HoverHandler { id: hover }
 
-    // No active connection: the icon-theme's own disconnected glyph renders
-    // fine and is a distinct enough shape (a slashed wedge) from our
-    // hand-drawn signal glyph that swapping to it here is not jarring.
-    ThemedIcon {
-        id: fallbackIcon
-        anchors.centerIn: parent
-        visible: !root.on || (!root.active && !root.connecting)
-        iconName: "network-wireless-disconnected-symbolic"
-        color: root.on ? Theme.fgDim : Theme.fgFaint
-        size: 18
-    }
-
+    // WifiGlyph draws the unassociated state itself now, so there is no swap
+    // to an icon-theme glyph and nothing here depends on which icon theme is
+    // installed. A radio that is off reads fainter than one merely searching.
     WifiGlyph {
         id: icon
         anchors.centerIn: parent
-        visible: !fallbackIcon.visible
         strength: root.active ? root.active.signalStrength : 0
         connected: root.active !== null
         connecting: root.connecting
+        offColor: root.on ? Theme.fgDim : Theme.fgFaint
     }
 
     MouseArea {

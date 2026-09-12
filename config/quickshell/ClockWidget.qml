@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 
 Row {
-    spacing: 8
+    spacing: 10
 
     SystemClock {
         id: clock
@@ -13,7 +13,7 @@ Row {
         anchors.verticalCenter: parent.verticalCenter
         text: Qt.formatDateTime(clock.date, "ddd d MMM")
         font.family: Theme.font
-        font.pixelSize: 12
+        font.pixelSize: 15
         color: Theme.fgDim
     }
 
@@ -21,7 +21,7 @@ Row {
         anchors.verticalCenter: parent.verticalCenter
         text: Qt.formatDateTime(clock.date, "HH:mm")
         font.family: Theme.font
-        font.pixelSize: 13
+        font.pixelSize: 17
         font.bold: true
         color: Theme.fg
     }
