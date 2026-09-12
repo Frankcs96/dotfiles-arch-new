@@ -32,6 +32,12 @@ RowLayout {
 
             HoverHandler { id: hover }
 
+            // 31, not the pill's full width: the bar normalises marks on drawn
+            // ink, and an app icon fills more of its canvas than a font glyph
+            // fills its em box. 31 puts a typical tray icon on the row's 21px
+            // of ink. App art varies, so this is a calibration, not a constant
+            // -- an icon with unusual padding will still sit a little off.
+            //
             // sourceSize makes the provider hand back a texture already at the
             // size we draw. Without it Qt keeps the app's full-resolution icon
             // -- Discord ships 100x100 for a 34px slot -- and mipmap then
@@ -45,10 +51,10 @@ RowLayout {
                 // so a geometrically centred bitmap reads low against them.
                 // Match the row rather than the box.
                 anchors.verticalCenterOffset: -1
-                width: 34
-                height: 34
+                width: 31
+                height: 31
                 source: item.modelData.icon
-                sourceSize: Qt.size(34, 34)
+                sourceSize: Qt.size(31, 31)
                 fillMode: Image.PreserveAspectFit
                 smooth: true
                 visible: false
