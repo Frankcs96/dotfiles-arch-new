@@ -73,10 +73,16 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 6
 
+            // Tray first, because this row is right-anchored and so grows
+            // leftward: anything left of a widget shifts when that widget
+            // resizes, anything right of it holds still. The tray is the only
+            // member whose width changes on its own -- an app starting or
+            // quitting moved the indicators 43px, more than a whole pill --
+            // so it belongs at the end that grows into empty bar.
+            TrayWidget {}
             CpuWidget {}
             WifiIndicator {}
             BluetoothIndicator {}
-            TrayWidget {}
             VolumeWidget {}
         }
     }

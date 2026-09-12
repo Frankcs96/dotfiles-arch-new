@@ -32,27 +32,32 @@ RowLayout {
 
             HoverHandler { id: hover }
 
+            // sourceSize makes the provider hand back a texture already at the
+            // size we draw. Without it Qt keeps the app's full-resolution icon
+            // -- Discord ships 100x100 for a 34px slot -- and mipmap then
+            // blends between the 50 and 25 levels, which is what made these
+            // read softer than the font glyphs beside them.
             Image {
                 id: icon
                 anchors.centerIn: parent
                 width: 34
                 height: 34
                 source: item.modelData.icon
+                sourceSize: Qt.size(34, 34)
                 fillMode: Image.PreserveAspectFit
                 smooth: true
-                mipmap: true
                 visible: false
             }
 
             // Tray icons ship in whatever colours their app chose, which puts
             // full-colour marks next to an otherwise monochrome bar. Flatten
             // them to the theme the same way ArchLogo and ThemedIcon do:
-            // fgDim at rest, accent under the cursor.
+            // fg at rest like every other mark, accent under the cursor.
             MultiEffect {
                 anchors.fill: icon
                 source: icon
                 colorization: 1
-                colorizationColor: hover.hovered ? Theme.accent : Theme.fgDim
+                colorizationColor: hover.hovered ? Theme.accent : Theme.fg
                 Behavior on colorizationColor { ColorAnimation { duration: 120 } }
             }
 
