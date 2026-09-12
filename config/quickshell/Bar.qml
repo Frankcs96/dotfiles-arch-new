@@ -25,7 +25,7 @@ PanelWindow {
     // exclusive zone follows the margin automatically, which leaves exactly
     // `gap` between the bar and the first window too.
     margins {
-        top: Theme.gap
+        top: 0,
         left: Theme.gap
         right: Theme.gap
     }
@@ -59,6 +59,7 @@ PanelWindow {
             Workspaces {
                 monitorName: bar.hlMonitor?.name ?? ""
             }
+
         }
 
         // ---- CENTER ----
@@ -73,13 +74,16 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 6
 
-            // Tray first, because this row is right-anchored and so grows
-            // leftward: anything left of a widget shifts when that widget
-            // resizes, anything right of it holds still. The tray is the only
-            // member whose width changes on its own -- an app starting or
-            // quitting moved the indicators 43px, more than a whole pill --
-            // so it belongs at the end that grows into empty bar.
-            TrayWidget {}
+            // Tray first: this row is right-anchored and grows leftward, so
+            // anything left of a widget shifts when that widget resizes while
+            // anything right of it holds still. The tray is the only member
+            // whose width changes on its own -- an app starting or quitting
+            // moved the indicators 43px -- so it takes the end that grows into
+            // empty bar. The rule then keeps app icons from reading as part of
+            // the system row, which they lose against as bitmaps among glyphs.
+            TrayWidget { id: tray }
+            BarSeparator { visible: tray.visible }
+
             CpuWidget {}
             WifiIndicator {}
             BluetoothIndicator {}
