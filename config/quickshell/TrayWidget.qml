@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.SystemTray
@@ -43,6 +42,25 @@ RowLayout {
             // -- Discord ships 100x100 for a 34px slot -- and mipmap then
             // blends between the 50 and 25 levels, which is what made these
             // read softer than the font glyphs beside them.
+            // SNI hands over a *tray* icon, which apps deliberately ship
+            // monochrome on Linux -- obs-tray is a Papirus panel glyph, and
+            // Discord sends a plain white Clyde as a pixmap. Windows shows the
+            // application's real icon instead, so look that up in the theme
+            // first and keep the tray icon only for apps the theme has never
+            // heard of.
+            //
+            // The id is the handle: "obs" and "spotify-client" are icon names
+            // already, while "discord_status_icon_1" needs its suffix cut.
+            readonly property string appIcon: {
+                const id = String(item.modelData.id ?? "");
+                const title = String(item.modelData.title ?? "").toLowerCase();
+                for (const name of [id, id.split(/[_-]/)[0], title]) {
+                    if (name !== "" && Quickshell.hasThemeIcon(name))
+                        return Quickshell.iconPath(name);
+                }
+                return "";
+            }
+
             Image {
                 id: icon
                 anchors.centerIn: parent
@@ -53,24 +71,18 @@ RowLayout {
                 anchors.verticalCenterOffset: -1
                 width: 31
                 height: 31
-                source: item.modelData.icon
+                source: item.appIcon !== "" ? item.appIcon : item.modelData.icon
                 sourceSize: Qt.size(31, 31)
                 fillMode: Image.PreserveAspectFit
                 smooth: true
-                visible: false
             }
 
-            // Tray icons ship in whatever colours their app chose, which puts
-            // full-colour marks next to an otherwise monochrome bar. Flatten
-            // them to the theme the same way ArchLogo and ThemedIcon do:
-            // fg at rest like every other mark, accent under the cursor.
-            MultiEffect {
-                anchors.fill: icon
-                source: icon
-                colorization: 1
-                colorizationColor: hover.hovered ? Theme.accent : Theme.fg
-                Behavior on colorizationColor { ColorAnimation { duration: 120 } }
-            }
+            // Drawn in the app's own colours. The rest of the bar is
+            // monochrome, so these are the one deliberate exception -- an app
+            // icon is recognised by its colour as much as its shape, and a
+            // flattened Discord blurple or Steam green is just a grey blob.
+            // The pill still lights on hover, so there is feedback without
+            // recolouring the mark.
 
             // Most tray apps put their real interface behind the right-click
             // menu -- pausing a sync, picking a server, quitting. SNI exposes
