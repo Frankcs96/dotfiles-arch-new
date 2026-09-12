@@ -15,8 +15,8 @@ Rectangle {
         : percent >= 70 ? Theme.yellow
         : Theme.fg
 
-    implicitWidth: content.implicitWidth + 20
-    implicitHeight: 28
+    implicitWidth: content.implicitWidth + 32
+    implicitHeight: 45
     radius: Theme.radius
     color: hover.hovered ? Theme.surface : "transparent"
 
@@ -27,13 +27,13 @@ Rectangle {
     Row {
         id: content
         anchors.centerIn: parent
-        spacing: 8
+        spacing: 13
 
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: Theme.hasGlyphs ? "\uf2db" : "CPU"
             font.family: Theme.monoFont
-            font.pixelSize: Theme.hasGlyphs ? 17 : 13
+            font.pixelSize: Theme.hasGlyphs ? 27 : 21
             font.bold: !Theme.hasGlyphs
             color: Theme.fg
         }
@@ -42,7 +42,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             text: Math.round(root.percent) + "%"
             font.family: Theme.monoFont
-            font.pixelSize: 15
+            font.pixelSize: 24
             color: root.valueColor
         }
     }

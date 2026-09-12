@@ -44,8 +44,8 @@ Rectangle {
         objects: root.sink ? [root.sink] : []
     }
 
-    implicitWidth: content.implicitWidth + 20
-    implicitHeight: 28
+    implicitWidth: content.implicitWidth + 32
+    implicitHeight: 45
     radius: Theme.radius
     color: hover.hovered || AudioPanel.visible ? Theme.surface : "transparent"
 
@@ -56,7 +56,7 @@ Rectangle {
     Row {
         id: content
         anchors.centerIn: parent
-        spacing: 8
+        spacing: 13
 
         // Speaker glyph tracking the level; the text captions are the
         // fallback for a machine without the patched font.
@@ -81,7 +81,7 @@ Rectangle {
             // the em box, and 15 x that is ~12.4px of drawn mark, the height every
             // icon in the bar is normalised to. One shared pixelSize cannot do it --
             // the glyphs occupy different fractions of their box.
-            font.pixelSize: Theme.hasGlyphs ? 19 : 13
+            font.pixelSize: Theme.hasGlyphs ? 30 : 21
             font.bold: !Theme.hasGlyphs
             color: root.muted ? Theme.red : Theme.fg
         }
@@ -90,7 +90,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             text: root.percent + "%"
             font.family: Theme.monoFont
-            font.pixelSize: 15
+            font.pixelSize: 24
             color: root.muted ? Theme.red : Theme.fg
         }
     }

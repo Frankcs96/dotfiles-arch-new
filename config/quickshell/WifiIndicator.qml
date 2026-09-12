@@ -24,8 +24,8 @@ Rectangle {
         && device && device.state === ConnectionState.Connecting
 
     visible: device !== null
-    implicitWidth: icon.implicitWidth + 16
-    implicitHeight: 28
+    implicitWidth: icon.implicitWidth + 25
+    implicitHeight: 45
     radius: Theme.radius
     color: hover.hovered || WifiPanel.visible ? Theme.surface : "transparent"
 

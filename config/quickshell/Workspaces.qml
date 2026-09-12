@@ -8,7 +8,7 @@ RowLayout {
 
     required property string monitorName
 
-    spacing: 5
+    spacing: 8
 
     Repeater {
         model: ScriptModel {
@@ -22,8 +22,8 @@ RowLayout {
 
             readonly property bool isActive: modelData.focused
 
-            implicitWidth: isActive ? 38 : 28
-            implicitHeight: 28
+            implicitWidth: isActive ? 60 : 45
+            implicitHeight: 45
             radius: height / 2
 
             color: isActive ? Theme.accent
@@ -41,7 +41,7 @@ RowLayout {
                 anchors.centerIn: parent
                 text: modelData.name
                 font.family: Theme.font
-                font.pixelSize: 15
+                font.pixelSize: 24
                 font.bold: parent.isActive
                 color: parent.isActive ? Theme.bgAlt : Theme.fgDim
             }

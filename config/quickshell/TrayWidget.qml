@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Services.SystemTray
 
 RowLayout {
-    spacing: 3
+    spacing: 5
 
     Repeater {
         model: SystemTray.items
@@ -17,8 +17,8 @@ RowLayout {
 
             // Same 22px pill the CPU, Wi-Fi and volume buttons use, so the
             // tray gets the same hover affordance instead of being bare icons.
-            implicitWidth: 28
-            implicitHeight: 28
+            implicitWidth: 45
+            implicitHeight: 45
             radius: Theme.radius
             color: hover.hovered ? Theme.surface : "transparent"
 
@@ -29,8 +29,8 @@ RowLayout {
             Image {
                 id: icon
                 anchors.centerIn: parent
-                width: 26
-                height: 26
+                width: 41
+                height: 41
                 source: item.modelData.icon
                 fillMode: Image.PreserveAspectFit
                 smooth: true
