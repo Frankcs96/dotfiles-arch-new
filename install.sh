@@ -22,6 +22,23 @@ link() { # $1=source in repo  $2=destination
   printf '  + %s\n' "${dst/#$HOME/\~}"
 }
 
+# Links this repo made whose source has since been deleted. Deliberately narrow:
+# only symlinks, only ones that no longer resolve, and only ones pointing back
+# inside the repo -- so an unrelated dangling link (Brave keeps a couple by
+# design) is never touched.
+prune() { # $1=directory to sweep
+  local dir="$1" dst target
+  [ -d "$dir" ] || return 0
+  for dst in "$dir"/* "$dir"/.*; do
+    [ -L "$dst" ] || continue
+    [ -e "$dst" ] && continue
+    target="$(readlink "$dst")"
+    case "$target" in "$DIR"/*) ;; *) continue ;; esac
+    rm "$dst"
+    printf '  - %s (source gone)\n' "${dst/#$HOME/\~}"
+  done
+}
+
 echo "Linking config..."
 for d in "$DIR"/config/*/; do
   name="$(basename "$d")"
@@ -29,6 +46,7 @@ for d in "$DIR"/config/*/; do
     [ -e "$f" ] || continue
     link "$f" "$HOME/.config/$name/$(basename "$f")"
   done
+  prune "$HOME/.config/$name"
 done
 
 echo "Linking home files..."
@@ -38,12 +56,14 @@ for f in "$DIR"/home/.*; do
   [ -f "$f" ] || continue
   link "$f" "$HOME/$b"
 done
+prune "$HOME"
 
 echo "Linking executables..."
 for f in "$DIR"/bin/*; do
   [ -f "$f" ] || continue
   link "$f" "$HOME/.local/bin/$(basename "$f")"
 done
+prune "$HOME/.local/bin"
 
 # monitors.lua is machine-specific and gitignored; seed it once.
 if [ ! -e "$HOME/.config/hypr/monitors.lua" ]; then
