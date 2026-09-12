@@ -102,7 +102,8 @@ Remaining manual steps:
        sudo pacman -S --needed hyprland hyprlock quickshell ghostty dunst zsh \
                                zsh-completions zsh-autosuggestions \
                                zsh-syntax-highlighting papirus-icon-theme \
-                               ttf-jetbrains-mono-nerd fastfetch dolphin \
+                               ttf-jetbrains-mono-nerd noto-fonts-emoji \
+                               fastfetch dolphin \
                                bluez bluez-utils blueman
   2. Make zsh your login shell:
        chsh -s /usr/bin/zsh
