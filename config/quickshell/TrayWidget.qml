@@ -40,6 +40,11 @@ RowLayout {
             Image {
                 id: icon
                 anchors.centerIn: parent
+                // The font glyphs either side of the tray land a pixel above
+                // the pill's true centre -- ink is not centred in the em box --
+                // so a geometrically centred bitmap reads low against them.
+                // Match the row rather than the box.
+                anchors.verticalCenterOffset: -1
                 width: 34
                 height: 34
                 source: item.modelData.icon
