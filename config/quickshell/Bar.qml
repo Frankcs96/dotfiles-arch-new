@@ -25,7 +25,7 @@ PanelWindow {
     // exclusive zone follows the margin automatically, which leaves exactly
     // `gap` between the bar and the first window too.
     margins {
-        top: 0,
+        top: 0
         left: Theme.gap
         right: Theme.gap
     }
@@ -64,25 +64,33 @@ PanelWindow {
 
         // ---- CENTER ----
         ClockWidget {
+            id: clock
             anchors.centerIn: parent
+        }
+
+        // ---- TRAY ----
+        // Centred in the gap between the clock and the system row rather than
+        // joined to either. Free-floating keeps app icons clear of the glyph
+        // row they read badly against, without giving up the right half of the
+        // bar where the hand looks for a tray. It is centred on the gap, so it
+        // grows both ways into empty space and moves nothing when an app
+        // starts or quits.
+        TrayWidget {
+            id: tray
+            anchors.verticalCenter: parent.verticalCenter
+            x: {
+                const gapStart = clock.x + clock.width;
+                return gapStart + (sysRow.x - gapStart - width) / 2;
+            }
         }
 
         // ---- RIGHT ----
         RowLayout {
+            id: sysRow
             anchors.right: parent.right
             anchors.rightMargin: 10
             anchors.verticalCenter: parent.verticalCenter
             spacing: 6
-
-            // Tray first: this row is right-anchored and grows leftward, so
-            // anything left of a widget shifts when that widget resizes while
-            // anything right of it holds still. The tray is the only member
-            // whose width changes on its own -- an app starting or quitting
-            // moved the indicators 43px -- so it takes the end that grows into
-            // empty bar. The rule then keeps app icons from reading as part of
-            // the system row, which they lose against as bitmaps among glyphs.
-            TrayWidget { id: tray }
-            BarSeparator { visible: tray.visible }
 
             CpuWidget {}
             WifiIndicator {}
