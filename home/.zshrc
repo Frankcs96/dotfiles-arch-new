@@ -31,12 +31,14 @@ bindkey '^[[1;5D' backward-word               # Ctrl+Left
 bindkey '^[[3~' delete-char
 
 # ---- aliases (ported from .bashrc) ----
-alias ls='ls --color=auto'
+alias ls='exa -a --icons'
 alias grep='grep --color=auto'
 alias ll='ls -lh'
 alias la='ls -lah'
 alias ..='cd ..'
 alias ...='cd ../..'
+alias lg='lazygit'
+alias lgd='lazygit -p "$HOME/dotfiles"'
 
 # Type vim, get nvim. Falls back to real vim where nvim is not installed,
 # so this file stays portable to a machine that only has vim.
