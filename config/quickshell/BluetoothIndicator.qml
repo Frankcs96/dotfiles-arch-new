@@ -20,8 +20,8 @@ Rectangle {
     }
 
     visible: adapter !== null
-    implicitWidth: icon.implicitWidth + 25
-    implicitHeight: 45
+    implicitWidth: icon.implicitWidth + 21
+    implicitHeight: 37
     radius: Theme.radius
     color: hover.hovered ? Theme.surface : "transparent"
 
@@ -44,7 +44,7 @@ Rectangle {
         // the em box, and 15 x that is ~12.5px of drawn mark, the height every
         // icon in the bar is normalised to. One shared pixelSize cannot do it --
         // the glyphs occupy different fractions of their box.
-        font.pixelSize: Theme.hasGlyphs ? 30 : 21
+        font.pixelSize: Theme.hasGlyphs ? 25 : 17
         font.bold: !Theme.hasGlyphs
         // fg for a live link, matching WifiIndicator -- accent here shouted
         // over every other mark in the bar.

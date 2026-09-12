@@ -18,13 +18,13 @@ Item {
     property color dimColor: Theme.fgDim
     property color offColor: Theme.overlay
 
-    implicitWidth: 37
-    implicitHeight: 37
+    implicitWidth: 31
+    implicitHeight: 31
 
     // Mark size inside that box. Not the box size: the wifi wedge fills only
     // 0.772 of its em box, so it needs 16 to draw the same ~12.4px of ink the
     // other bar glyphs do at their own sizes.
-    property int glyphSize: 32
+    property int glyphSize: 27
 
     // Five buckets over 0-100%: everything up to 20% is the empty outline,
     // then one glyph per 20 points. Matches how the glyphs are drawn, so a
