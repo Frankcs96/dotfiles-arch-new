@@ -99,7 +99,7 @@ cat <<'NOTE'
 
 Remaining manual steps:
   1. Install packages (Arch):
-       sudo pacman -S --needed hyprland hyprlock quickshell ghostty dunst zsh \
+       sudo pacman -S --needed hyprland hyprlock quickshell ghostty zsh \
                                zsh-completions zsh-autosuggestions \
                                zsh-syntax-highlighting papirus-icon-theme \
                                ttf-jetbrains-mono-nerd noto-fonts-emoji \

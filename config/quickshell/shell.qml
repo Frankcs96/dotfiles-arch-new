@@ -14,4 +14,7 @@ ShellRoot {
 
     // Single launcher instance, moved to the focused monitor when opened.
     Launcher {}
+
+    // Notification popups, following the focused monitor.
+    NotificationPopups {}
 }
