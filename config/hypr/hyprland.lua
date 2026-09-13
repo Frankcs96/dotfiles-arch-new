@@ -74,8 +74,10 @@ end)
 
 -- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Environment-variables/
 
-hl.env("XCURSOR_SIZE", "24")
-hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("XCURSOR_THEME", colors.cursor_theme)
+hl.env("XCURSOR_SIZE", colors.cursor_size)
+hl.env("HYPRCURSOR_THEME", colors.cursor_theme)
+hl.env("HYPRCURSOR_SIZE", colors.cursor_size)
 
 -- Route Qt apps through the GTK platform theme (libqgtk3.so, already
 -- installed) so they follow the Phosphor GTK palette. Without this Qt

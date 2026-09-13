@@ -105,6 +105,8 @@ Remaining manual steps:
                                ttf-jetbrains-mono-nerd noto-fonts-emoji \
                                fastfetch dolphin \
                                bluez bluez-utils blueman
+     From the AUR:
+       yay -S --needed bibata-cursor-theme-bin
   2. Make zsh your login shell:
        chsh -s /usr/bin/zsh
   3. Edit ~/.config/hypr/monitors.lua for this machine (hyprctl monitors)
