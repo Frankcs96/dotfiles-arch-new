@@ -34,7 +34,7 @@ Item {
         anchors.fill: mark
         source: mark
         colorization: 1
-        colorizationColor: hover.hovered ? Theme.accent : Theme.fgDim
+        colorizationColor: hover.hovered ? Theme.fg : Theme.accent
         Behavior on colorizationColor { ColorAnimation { duration: 120 } }
     }
 

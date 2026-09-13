@@ -43,7 +43,7 @@ Rectangle {
             font.family: Theme.monoFont
             font.pixelSize: Theme.hasGlyphs ? 22 : 17
             font.bold: !Theme.hasGlyphs
-            color: Theme.fg
+            color: Theme.accent
         }
 
         Text {

@@ -40,7 +40,7 @@ PanelWindow {
         // Translucent so the layer blur (see the `blur-bar` rule in
         // hyprland.lua) frosts the wallpaper behind it, matching the
         // launcher and the quick panels.
-        color: Qt.rgba(Theme.bgAlt.r, Theme.bgAlt.g, Theme.bgAlt.b, 0.72)
+        color: Qt.rgba(Theme.bgAlt.r, Theme.bgAlt.g, Theme.bgAlt.b, 0.85)
 
         // Hairline edge: what sells the glass, and the one place `overlay`
         // is still the right colour.

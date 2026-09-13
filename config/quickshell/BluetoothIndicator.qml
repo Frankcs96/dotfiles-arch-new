@@ -46,10 +46,9 @@ Rectangle {
         // the glyphs occupy different fractions of their box.
         font.pixelSize: Theme.hasGlyphs ? 25 : 17
         font.bold: !Theme.hasGlyphs
-        // fg for a live link, matching WifiIndicator -- accent here shouted
-        // over every other mark in the bar.
+        // Accent for a live link, like every other status icon in the bar.
         color: !root.on ? Theme.fgFaint
-            : root.connectedCount > 0 ? Theme.fg
+            : root.connectedCount > 0 ? Theme.accent
             : Theme.fgDim
 
         Behavior on color { ColorAnimation { duration: 120 } }

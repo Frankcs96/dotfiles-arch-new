@@ -43,6 +43,8 @@ Rectangle {
         connected: root.active !== null
         connecting: root.connecting
         offColor: root.on ? Theme.fgDim : Theme.fgFaint
+        activeColor: Theme.accent
+        dimColor: Theme.accentDim
     }
 
     MouseArea {

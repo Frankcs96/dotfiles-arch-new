@@ -83,7 +83,7 @@ Rectangle {
             // the glyphs occupy different fractions of their box.
             font.pixelSize: Theme.hasGlyphs ? 25 : 17
             font.bold: !Theme.hasGlyphs
-            color: root.muted ? Theme.red : Theme.fg
+            color: root.muted ? Theme.red : Theme.accent
         }
 
         Text {
