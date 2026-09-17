@@ -198,7 +198,13 @@ hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.39, bezier = "a
 -- Workspaces slide sideways with a slight fade, easing out so the new one
 -- glides into place; the scratchpad drops in from above instead.
 hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "easeOutQuint", style = "slidefade 15%" })
-hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 4, bezier = "easeOutQuint", style = "slidefadevert -30%" })
+hl.animation({
+	leaf = "specialWorkspace",
+	enabled = true,
+	speed = 4,
+	bezier = "easeOutQuint",
+	style = "slidefadevert -30%",
+})
 hl.animation({ leaf = "zoomFactor", enabled = true, speed = 7, bezier = "quick" })
 
 -- Ref https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/
