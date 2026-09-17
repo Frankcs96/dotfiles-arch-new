@@ -15,6 +15,7 @@ a muted phosphor-green accent. One file drives the colours of everything.
 | `config/ghostty/config` | Terminal |
 | `wallpapers/` | Wallpaper images, applied by `config/theme/set-wallpaper.sh` |
 | `home/.zshrc`, `home/.zprofile` | Shell |
+| `bin/screenshot` | Capture, annotate and copy screenshots |
 | `bin/sysupdate` | Snapshot, update and clean the system in one command |
 | `setup-snapshots.sh` | One-time setup for btrfs snapshots in the boot menu |
 | `install.sh` | Symlinks everything into place |
@@ -37,7 +38,8 @@ sudo pacman -S --needed \
   hyprland hyprlock quickshell ghostty dunst \
   zsh zsh-completions zsh-autosuggestions zsh-syntax-highlighting \
   papirus-icon-theme ttf-jetbrains-mono-nerd dolphin git fastfetch \
-  bluez bluez-utils blueman
+  bluez bluez-utils blueman \
+  grim slurp wl-clipboard satty hyprpicker
 ```
 
 ### 2. Clone and install
@@ -287,6 +289,10 @@ Modifier is **SUPER**.
 | `SUPER + SHIFT + 1-7` | Send window to workspace |
 | `SUPER + S` / `SUPER + SHIFT + S` | Scratchpad / send to scratchpad |
 | `SUPER + LMB / RMB` drag | Move / resize window |
+| `Print` | Select a region, annotate it in satty |
+| `SHIFT + Print` | Focused monitor, annotate in satty |
+| `CTRL + Print` | Focused window, annotate in satty |
+| `ALT + Print` | Select a region, straight to the clipboard |
 
 Arrow keys mirror all the `hjkl` rows.
 
@@ -311,6 +317,13 @@ Arrow keys mirror all the `hjkl` rows.
   plugin), which makes them follow the GTK palette. No qt6ct or
   plasma-integration needed. A partial `kdeglobals` does nothing on its own —
   Qt falls back to its light defaults for any key you omit.
+
+- **satty's own notifications are switched off** in `bin/screenshot`. satty
+  writes its notification icon to a temp file and passes the path, then
+  `--early-exit` kills it and GLib deletes that file — so by the time
+  Quickshell loads the icon it is gone, and the popup shows a missing-image
+  checkerboard. The script posts its own notification with a stable icon path
+  instead. Anything else that annotates with satty will hit the same thing.
 
 - **Restoring from a backup:** `install.sh` moves replaced files to
   `~/.dotfiles-backup/<timestamp>/`, mirroring their paths under `$HOME`.
