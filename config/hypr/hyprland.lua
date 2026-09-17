@@ -411,6 +411,12 @@ hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tr
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
+-- Screenshots (grim + slurp, annotated in satty, always copied to the clipboard)
+hl.bind("Print", hl.dsp.exec_cmd("screenshot region --edit")) -- select an area, then edit
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd("screenshot screen --edit")) -- focused monitor, then edit
+hl.bind("CTRL + Print", hl.dsp.exec_cmd("screenshot window --edit")) -- focused window, then edit
+hl.bind("ALT + Print", hl.dsp.exec_cmd("screenshot region")) -- quick copy, no editor
+
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----
 --------------------------------
