@@ -113,3 +113,4 @@ ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=$PH[overlay]"
 
 [[ -f /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] \
   && source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+eval "$(fnm env --use-on-cd --shell zsh)"
