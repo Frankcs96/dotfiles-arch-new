@@ -197,7 +197,7 @@ hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 1.79, bezier = "al
 hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.39, bezier = "almostLinear" })
 -- Workspaces slide sideways with a slight fade, easing out so the new one
 -- glides into place; the scratchpad drops in from above instead.
-hl.animation({ leaf = "workspaces", enabled = true, speed = 4, bezier = "easeOutQuint", style = "slidefade 15%" })
+hl.animation({ leaf = "workspaces", enabled = false, speed = 4, bezier = "easeOutQuint", style = "slidefade 15%" })
 hl.animation({
 	leaf = "specialWorkspace",
 	enabled = true,
