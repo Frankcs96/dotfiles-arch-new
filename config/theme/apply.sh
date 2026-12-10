@@ -339,8 +339,8 @@ animations {
 background {
     monitor =
     path = $LOCK_BG
-    blur_passes = 3
-    blur_size = 8
+    blur_passes = 2
+    blur_size = 4
     brightness = 0.5
     vibrancy = 0.2
     noise = 0.02
