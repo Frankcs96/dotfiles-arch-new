@@ -127,15 +127,6 @@ return {
 EOF
 say "~/.config/hypr/colors.lua" "ok"
 
-# ── wallpaper ─────────────────────────────────────────────────
-# Wallpapers are tracked images in <repo>/wallpapers/, not generated from the
-# palette (see set-wallpaper.sh). Re-apply live so a fresh install or a
-# changed image shows up immediately.
-if pgrep -x hyprpaper >/dev/null 2>&1; then
-  pkill -x hyprpaper; sleep 1
-fi
-bash "$DIR/set-wallpaper.sh" >/dev/null 2>&1 || true
-say "wallpaper" "ok"
 
 # ── zsh prompt palette ────────────────────────────────────────
 mkdir -p ~/.config/zsh
