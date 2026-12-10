@@ -105,6 +105,7 @@ hl.env("QT_QPA_PLATFORMTHEME", "gtk3")
 -----------------------
 
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
+--
 hl.config({
 	general = {
 		-- one gap everywhere: gaps_in is per side, so two neighbours sit
@@ -167,6 +168,9 @@ hl.config({
 
 	animations = {
 		enabled = true,
+	},
+	render = {
+		cm_auto_hdr = 0,
 	},
 })
 
