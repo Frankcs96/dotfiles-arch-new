@@ -488,33 +488,6 @@ hl.layer_rule({
 	ignore_alpha = 0.1,
 })
 
--- Terminal transparency.
--- Ghostty's own `background-opacity` is ignored on this setup (GTK 4.22 +
--- Ghostty 1.3.1 hands the compositor a fully opaque buffer), so the fade is
--- done here instead. Unlike Ghostty's option this dims the text as well as
--- the background, which is why the value is not pushed lower.
-hl.window_rule({
-	name = "terminal-opacity",
-	match = { class = "^com\\.mitchellh\\.ghostty$" },
-
-	opacity = 0.8,
-})
-
--- ...but solid while a full-screen app runs. Ghostty's shell integration
--- titles the window with the command being run ("nvim foo.lua"), and a cwd
--- ("~/dotfiles", "/etc", "…/a/b/c") at the prompt. Claude Code replaces it
--- with its own "<spinner glyph> <task>" title, hence the non-ASCII branch.
--- Title changes re-evaluate the rule, so it flips as apps start and exit.
-hl.window_rule({
-	name = "terminal-opacity-apps",
-	match = {
-		class = "^com\\.mitchellh\\.ghostty$",
-		title = "^((n?vim?|claude|lazygit|htop|man|less)( .*)?|[^\\x00-\\x7F…] .*)$",
-	},
-
-	opacity = 1.0,
-})
-
 -- Hyprland-run windowrule
 hl.window_rule({
 	name = "move-hyprland-run",

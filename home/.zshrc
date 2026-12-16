@@ -123,3 +123,6 @@ eval "$(fnm env --use-on-cd --shell zsh)"
 
 
 
+
+# opencode
+export PATH=/home/fcscode/.opencode/bin:$PATH

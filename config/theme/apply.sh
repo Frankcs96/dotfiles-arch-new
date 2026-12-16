@@ -191,8 +191,10 @@ theme = phosphor
 font-family = $mono_font
 font-size = 11
 background-opacity = 0.94
+background-opacity-cells = false
 window-padding-x = 8
 window-padding-y = 8
+window-padding-color = extend
 window-decoration = none
 confirm-close-surface = false
 
@@ -436,7 +438,7 @@ cat <<EOF
 @define-color warning_color         #$yellow;
 @define-color success_color         #$accent;
 
-window, .background { background-color: #$bg; color: #$fg; }
+window, .background { color: #$fg; }
 entry, textview, .view { background-color: #$bg_alt; color: #$fg; }
 headerbar { background-color: #$surface; color: #$fg; }
 selection { background-color: #$accent; color: #$bg; }
