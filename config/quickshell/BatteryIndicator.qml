@@ -31,29 +31,29 @@ Rectangle {
         if (!Theme.hasGlyphs) return root.charging ? "CHG" : "BAT";
         const p = root.percent;
         if (root.charging) {
-            if (p >= 95) return "\uf0085"; // md-battery_charging_100
-            if (p >= 85) return "\uf008b"; // md-battery_charging_90
-            if (p >= 75) return "\uf008a"; // md-battery_charging_80
-            if (p >= 65) return "\uf089e"; // md-battery_charging_70
-            if (p >= 55) return "\uf0089"; // md-battery_charging_60
-            if (p >= 45) return "\uf089d"; // md-battery_charging_50
-            if (p >= 35) return "\uf0088"; // md-battery_charging_40
-            if (p >= 25) return "\uf0087"; // md-battery_charging_30
-            if (p >= 15) return "\uf0086"; // md-battery_charging_20
-            if (p >= 5) return "\uf089c";  // md-battery_charging_10
-            return "\uf0084";              // md-battery_charging
+            if (p >= 95) return "󰂅"; // md-battery_charging_100
+            if (p >= 85) return "󰂋"; // md-battery_charging_90
+            if (p >= 75) return "󰂊"; // md-battery_charging_80
+            if (p >= 65) return "󰢞"; // md-battery_charging_70
+            if (p >= 55) return "󰂉"; // md-battery_charging_60
+            if (p >= 45) return "󰢝"; // md-battery_charging_50
+            if (p >= 35) return "󰂈"; // md-battery_charging_40
+            if (p >= 25) return "󰂇"; // md-battery_charging_30
+            if (p >= 15) return "󰂆"; // md-battery_charging_20
+            if (p >= 5) return "󰢜";  // md-battery_charging_10
+            return "󰂄";              // md-battery_charging
         }
-        if (p >= 95) return "\uf0079"; // md-battery
-        if (p >= 85) return "\uf0082"; // md-battery_90
-        if (p >= 75) return "\uf0081"; // md-battery_80
-        if (p >= 65) return "\uf0080"; // md-battery_70
-        if (p >= 55) return "\uf007f"; // md-battery_60
-        if (p >= 45) return "\uf007e"; // md-battery_50
-        if (p >= 35) return "\uf007d"; // md-battery_40
-        if (p >= 25) return "\uf007c"; // md-battery_30
-        if (p >= 15) return "\uf007b"; // md-battery_20
-        if (p >= 5) return "\uf007a";  // md-battery_10
-        return "\uf008e";              // md-battery_outline
+        if (p >= 95) return "󰁹"; // md-battery
+        if (p >= 85) return "󰂂"; // md-battery_90
+        if (p >= 75) return "󰂁"; // md-battery_80
+        if (p >= 65) return "󰂀"; // md-battery_70
+        if (p >= 55) return "󰁿"; // md-battery_60
+        if (p >= 45) return "󰁾"; // md-battery_50
+        if (p >= 35) return "󰁽"; // md-battery_40
+        if (p >= 25) return "󰁼"; // md-battery_30
+        if (p >= 15) return "󰁻"; // md-battery_20
+        if (p >= 5) return "󰁺";  // md-battery_10
+        return "󰂎";              // md-battery_outline
     }
 
     readonly property color iconColor: root.charging || root.full ? Theme.accent
@@ -107,7 +107,7 @@ Rectangle {
     TextMetrics {
         id: iconMetrics
         font: iconText.font
-        text: Theme.hasGlyphs ? "\uf0079" : "BAT"
+        text: Theme.hasGlyphs ? "󰁹" : "BAT"
     }
 
     TextMetrics {
