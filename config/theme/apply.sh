@@ -194,7 +194,7 @@ background-opacity = 0.94
 background-opacity-cells = false
 window-padding-x = 8
 window-padding-y = 8
-window-padding-color = extend
+window-padding-color = extend-always
 window-decoration = none
 confirm-close-surface = false
 
