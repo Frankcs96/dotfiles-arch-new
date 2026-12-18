@@ -103,7 +103,7 @@ Remaining manual steps:
                                zsh-completions zsh-autosuggestions \
                                zsh-syntax-highlighting papirus-icon-theme \
                                ttf-jetbrains-mono-nerd noto-fonts-emoji \
-                               fastfetch dolphin \
+                               fastfetch dolphin upower \
                                bluez bluez-utils blueman
      From the AUR:
        yay -S --needed bibata-cursor-theme-bin

@@ -38,7 +38,7 @@ sudo pacman -S --needed \
   hyprland hyprlock quickshell ghostty dunst \
   zsh zsh-completions zsh-autosuggestions zsh-syntax-highlighting \
   papirus-icon-theme ttf-jetbrains-mono-nerd dolphin git fastfetch \
-  bluez bluez-utils blueman \
+  bluez bluez-utils blueman upower \
   grim slurp wl-clipboard satty hyprpicker
 ```
 
