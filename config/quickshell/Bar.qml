@@ -108,6 +108,7 @@ PanelWindow {
             WifiIndicator {}
             BluetoothIndicator {}
             VolumeWidget {}
+            BatteryIndicator {}
         }
     }
 }
