@@ -12,11 +12,6 @@ home home/.zprofile .zprofile
 home home/.zshrc .zshrc
 bin bin/screenshot .local/bin/screenshot
 bin bin/sysupdate .local/bin/sysupdate
-theme config/theme/apply.sh .config/theme/apply.sh
-theme config/theme/phosphor.conf .config/theme/phosphor.conf
-theme config/theme/nvim .config/theme/nvim
-theme config/theme/templates/fastfetch .config/theme/templates/fastfetch
-theme config/theme/templates/hyprlock .config/theme/templates/hyprlock
 nvim config/theme/nvim/colors/phosphor.lua DATA/nvim/site/colors/phosphor.lua
 nvim config/theme/nvim/lua/lualine/themes/phosphor.lua DATA/nvim/site/lua/lualine/themes/phosphor.lua
 nvim config/theme/nvim/lua/phosphor/init.lua DATA/nvim/site/lua/phosphor/init.lua

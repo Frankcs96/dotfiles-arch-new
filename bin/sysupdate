@@ -142,14 +142,18 @@ fi
 if (( DO_MIRRORS )); then
     step "Refreshing mirrorlist"
     if command -v reflector >/dev/null; then
-        cp -a /etc/pacman.d/mirrorlist "/etc/pacman.d/mirrorlist.bak.$(date +%F)"
-        if reflector --latest 20 --protocol https --sort rate \
-                     --save /etc/pacman.d/mirrorlist; then
-            ok "mirrorlist updated (backup saved alongside it)"
+        mirrorlist=$(mktemp /etc/pacman.d/mirrorlist.XXXXXX)
+        trap 'rm -f -- "$mirrorlist"' EXIT
+        if reflector --latest 20 --protocol https --sort rate --save "$mirrorlist" &&
+           grep -q '^Server' "$mirrorlist"; then
+            chmod 644 "$mirrorlist"
+            mv -f "$mirrorlist" /etc/pacman.d/mirrorlist
+            ok "mirrorlist updated"
         else
-            warn "reflector failed; restoring previous mirrorlist"
-            cp -a "/etc/pacman.d/mirrorlist.bak.$(date +%F)" /etc/pacman.d/mirrorlist
+            warn "mirror refresh failed; keeping existing mirrorlist"
+            rm -f -- "$mirrorlist"
         fi
+        trap - EXIT
     else
         warn "reflector not installed — skipping mirror refresh"
     fi

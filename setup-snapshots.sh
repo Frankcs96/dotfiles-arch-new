@@ -98,11 +98,10 @@ fi
 step "Configuring /etc/default/limine"
 LIMINE_DEFAULTS=/etc/default/limine
 if [[ -f $LIMINE_DEFAULTS ]]; then
-    cp -a "$LIMINE_DEFAULTS" "${LIMINE_DEFAULTS}.bak.$(date +%F)"
     if grep -qE '^\s*#?\s*MAX_SNAPSHOT_ENTRIES=' "$LIMINE_DEFAULTS"; then
         sed -i -E "s|^\s*#?\s*MAX_SNAPSHOT_ENTRIES=.*|MAX_SNAPSHOT_ENTRIES=${MAX_SNAPSHOT_ENTRIES}|" \
             "$LIMINE_DEFAULTS"
-        ok "MAX_SNAPSHOT_ENTRIES=${MAX_SNAPSHOT_ENTRIES} (backup saved alongside)"
+        ok "MAX_SNAPSHOT_ENTRIES=${MAX_SNAPSHOT_ENTRIES}"
     else
         warn "no MAX_SNAPSHOT_ENTRIES key found — leaving the file as shipped"
     fi

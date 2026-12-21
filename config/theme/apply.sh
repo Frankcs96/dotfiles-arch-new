@@ -8,7 +8,6 @@ source "$DIR/phosphor.conf"
 write() { python3 "$DIR/output.py" write "$1"; }
 merge() { python3 "$DIR/output.py" ini "$1"; }
 css() { python3 "$DIR/output.py" css "$1"; }
-render() { python3 "$DIR/output.py" render "$DIR/templates/$1" "${@:2}"; }
 
 say() { printf '  %-42s %s\n' "$1" "$2"; }
 

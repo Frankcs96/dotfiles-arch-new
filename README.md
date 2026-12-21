@@ -37,7 +37,6 @@ or pulling changes that add, move or remove files.
 |---|---|
 | `make diff` | Preview link changes and list planned theme and desktop actions |
 | `make install ONLY=hypr` | Install one group and generate its theme files |
-| `make backup` | Copy managed configs, linked content and monitor settings to a timestamped backup |
 | `make doctor` | Report missing dependencies, links, fonts, outputs and notification conflicts |
 | `make theme` | Regenerate all themes |
 | `make theme-ghostty` | Generate only the Ghostty theme |
@@ -61,7 +60,6 @@ is `./install.sh --dry-run`. Previews do not render file contents.
 | `config/quickshell/` | Bar, widgets, panels, services and reusable components |
 | `config/theme/phosphor.conf` | Colours, fonts, icons, radius and spacing |
 | `config/theme/generators/` | One Bash generator per target |
-| `config/theme/templates/` | Fastfetch layout and Hyprlock behaviour with literal `@key@` placeholders |
 | `config/ghostty/config` | Terminal preferences, independent of theme generation |
 | `home/` and `bin/` | Login files, screenshot helper and system updater |
 | `wallpapers/default.png` | Hyprpaper and lock screen background |
@@ -75,29 +73,27 @@ Run `qs` against the installed configuration.
 Replace `wallpapers/default.png` with a PNG or a relative symlink to one in
 the same folder. Restart Hyprpaper or log in again to see the new image.
 
-## Backups and removal
+## Installation conflicts and removal
 
-The installer moves conflicting files and links under
-`~/.dotfiles-backup/<timestamp>/`. Use `make backup` before major changes
-to save copies of linked content too. Restore individual files from the
-matching relative paths. For a destination that is still linked, remove
-the link before copying a standalone file back.
+Run `make diff` to see conflicting paths. Installation stops before linking
+if an existing file, directory or symlink occupies a required destination.
+Move conflicting paths aside before retrying. Theme generation replaces
+generated files directly.
 
 The installer records ownership in `~/.local/state/dotfiles/links.json`.
 It leaves replacement files, personal monitor settings, generated themes,
-desktop preferences, packages and backups in place on uninstall.
+desktop preferences and packages in place on uninstall.
 GTK and KDE settings are merged by key. Put custom GTK CSS outside the
 Phosphor markers.
 
 ## Editing Fastfetch and Hyprlock
 
-Edit the linked templates under `~/.config/theme/templates/`. From the
-repository root, regenerate the app you changed.
+Edit the generator for the app, then run its Make target from the repository root.
 
 | Edit | Apply |
 |---|---|
-| `~/.config/theme/templates/fastfetch` | `make theme-fastfetch` |
-| `~/.config/theme/templates/hyprlock` | `make theme-hyprlock` |
+| `config/theme/generators/fastfetch.sh` | `make theme-fastfetch` |
+| `config/theme/generators/hyprlock.sh` | `make theme-hyprlock` |
 
 Regeneration replaces `~/.config/fastfetch/config.jsonc` and
 `~/.config/hypr/hyprlock.conf` respectively.
@@ -190,9 +186,11 @@ user = "greeter"
 
 ## Changing the theme
 
+From the repository root, edit the palette and regenerate the theme.
+
 ```bash
-$EDITOR ~/.config/theme/phosphor.conf   # change a hex value
-~/.config/theme/apply.sh                # regenerate everything
+$EDITOR config/theme/phosphor.conf   # change a hex value
+make theme                           # regenerate everything
 ```
 
 That one palette drives the Quickshell bar and launcher, Hyprland border

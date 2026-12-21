@@ -1,6 +1,5 @@
 """Install explicitly selected files and remember exactly which links we own."""
 import argparse
-from datetime import datetime
 import json
 import os
 from pathlib import Path
@@ -12,7 +11,6 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 HOME = Path.home()
 STATE = HOME / ".local/state/dotfiles/links.json"
-BACKUP = HOME / ".dotfiles-backup" / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
 DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
 MONITORS = HOME / ".config/hypr/monitors.lua"
 THEMES = {
@@ -51,20 +49,6 @@ def links():
         else:
             path = HOME / dest
         yield group, ROOT / source, path
-
-
-def backup(path, *, copy=False):
-    relative = path.relative_to(HOME) if path.is_relative_to(HOME) else Path("data") / path.relative_to(DATA)
-    dest = BACKUP / relative
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    if copy:
-        if path.is_dir():
-            shutil.copytree(path, dest, symlinks=True)
-        else:
-            shutil.copy2(path, dest)
-    else:
-        shutil.move(path, dest)
-    print("Saved", dest)
 
 
 def matches(path, source):
@@ -106,7 +90,7 @@ def main():
     groups = set(THEMES) | {group for group, _, _ in manifest}
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", nargs="?", default="install",
-                        choices=["install", "diff", "doctor", "backup", "uninstall"])
+                        choices=["install", "diff", "doctor", "uninstall"])
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--only", choices=sorted(groups))
     parser.add_argument("--links-only", action="store_true", help="skip theme and desktop settings")
@@ -117,13 +101,6 @@ def main():
     dry = args.dry_run or args.action == "diff"
     owned = json.loads(STATE.read_text()) if STATE.exists() else {}
     desired = {path: (group, source) for group, source, path in manifest if group in selected}
-    if args.action == "backup":
-        for path in [*desired, *settings(selected)]:
-            if path.exists():
-                print("Copy", path)
-                if not dry:
-                    backup(path, copy=True)
-        return
     if not args.only:
         # Clean up owned links even after the last row for a group is removed.
         selected.update(group for group, _ in owned.values())
@@ -132,12 +109,14 @@ def main():
     for group, source in desired.values():
         if not source.exists():
             sys.exit(f"Missing source: {source}")
+    conflicts = [path for path, (_, source) in desired.items()
+                 if os.path.lexists(path) and not matches(path, source)]
+    for path in conflicts:
+        print("Conflict", path)
+    if conflicts and not dry:
+        sys.exit("Resolve conflicting paths before installing.")
     for path, (group, source) in desired.items():
-        if not matches(path, source):
-            if path.exists() or path.is_symlink():
-                print("Back up", path)
-                if not dry:
-                    backup(path)
+        if path not in conflicts and not matches(path, source):
             print("Link", path, "->", source)
             if not dry:
                 path.parent.mkdir(parents=True, exist_ok=True)

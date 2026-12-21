@@ -1,11 +1,11 @@
 .DEFAULT_GOAL := help
-.PHONY: help install diff backup uninstall packages optional theme doctor reload
+.PHONY: help install diff uninstall packages optional theme doctor reload
 
 help:
-	@echo 'make packages | optional | diff | install | backup | uninstall | doctor'
+	@echo 'make packages | optional | diff | install | uninstall | doctor'
 	@echo 'make theme | theme-APP | reload     (install and diff accept ONLY=hypr)'
 
-install diff backup uninstall doctor:
+install diff uninstall doctor:
 	@./install.sh $@ $(if $(ONLY),--only "$(ONLY)")
 
 packages:
