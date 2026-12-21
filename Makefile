@@ -1,12 +1,15 @@
 .DEFAULT_GOAL := help
-.PHONY: help install diff uninstall packages optional theme doctor reload
+.PHONY: help install diff uninstall packages optional theme reload
 
 help:
-	@echo 'make packages | optional | diff | install | uninstall | doctor'
-	@echo 'make theme | theme-APP | reload     (install and diff accept ONLY=hypr)'
+	@echo 'make packages | optional | diff | install | uninstall'
+	@echo 'make theme | reload'
 
-install diff uninstall doctor:
-	@./install.sh $@ $(if $(ONLY),--only "$(ONLY)")
+install diff uninstall:
+ifdef ONLY
+	$(error Selective installation was removed. Omit ONLY to apply to all links)
+endif
+	@./install.sh $@
 
 packages:
 	@./scripts/packages.sh
@@ -16,9 +19,6 @@ optional:
 
 theme:
 	@bash config/theme/apply.sh
-
-theme-%:
-	@bash config/theme/apply.sh "$*"
 
 reload:
 	@hyprctl reload

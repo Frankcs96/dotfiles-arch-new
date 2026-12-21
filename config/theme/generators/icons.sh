@@ -29,7 +29,6 @@ if [ "${app_tray_icons:-no}" = "yes" ]; then
     # Without a cache GTK and Qt stat thousands of files on every lookup.
     gtk-update-icon-cache -q -f "$out" 2>/dev/null || true
     icon_theme="$derived"
-    say "${out/#$HOME/\~}" "ok"
   else
     say "icon theme $icon_theme" "not found, tray icons unchanged"
   fi

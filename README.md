@@ -13,7 +13,6 @@ cd ~/dotfiles
 make packages
 make diff
 make install
-make doctor
 ```
 
 The checkout can live anywhere. Keep it in place after installation because
@@ -36,25 +35,19 @@ or pulling changes that add, move or remove files.
 | Command | Effect |
 |---|---|
 | `make diff` | Preview link changes and list planned theme and desktop actions |
-| `make install ONLY=hypr` | Install one group and generate its theme files |
-| `make doctor` | Report missing dependencies, links, fonts, outputs and notification conflicts |
 | `make theme` | Regenerate all themes |
-| `make theme-ghostty` | Generate only the Ghostty theme |
 | `make reload` | Reload Hyprland and restart the default Quickshell instance |
 | `./install.sh uninstall --dry-run` | Preview removal |
 | `make uninstall` | Remove recorded symlinks that still point at the installed sources |
 
-`ONLY` accepts group names from the first column of `scripts/links.txt`.
-New groups work automatically. Installing just a new group creates its links without regenerating themes.
-The theme group generates all themes. For a link refresh without theme or
-desktop changes use `./install.sh --links-only`. The equivalent of `make diff`
+The equivalent of `make diff`
 is `./install.sh --dry-run`. Previews do not render file contents.
 
 ## Where to edit
 
 | Path | Purpose |
 |---|---|
-| `scripts/links.txt` | Explicit group, source and destination for each link |
+| `scripts/links.txt` | Repository source and destination for each link |
 | `config/hypr/hyprland.lua` | Main settings and module loading |
 | `config/hypr/{bindings,animations,autostart,rules}.lua` | Shortcuts, motion, startup and window rules |
 | `config/quickshell/` | Bar, widgets, panels, services and reusable components |
@@ -73,6 +66,20 @@ Run `qs` against the installed configuration.
 Replace `wallpapers/default.png` with a PNG or a relative symlink to one in
 the same folder. Restart Hyprpaper or log in again to see the new image.
 
+## Theme generator order
+
+Add `config/theme/generators/<app>.sh` and run `make theme`. Both
+`make theme` and `make install` discover generators automatically.
+
+1. `apply.sh` loads the palette from `phosphor.conf`.
+2. `icons.sh` runs first so desktop, GTK and KDE all see the same
+   `icon_theme`, including the AppTray variant when available.
+3. Bash sources the remaining `*.sh` files in filename order according
+   to the current locale. Each runs once in the same shell.
+
+Keep generators independent of filename order. If a new generator needs
+shared setup, make that dependency explicit in `apply.sh` before the loop.
+
 ## Installation conflicts and removal
 
 Run `make diff` to see conflicting paths. Installation stops before linking
@@ -88,15 +95,15 @@ Phosphor markers.
 
 ## Editing Fastfetch and Hyprlock
 
-Edit the generator for the app, then run its Make target from the repository root.
+Run `make install` to link `config/hypr/hyprlock.conf` and generate
+`~/.config/hypr/hyprlock-theme.conf`. If upgrading from the old generated
+layout, move the existing `~/.config/hypr/hyprlock.conf` aside first.
+Edit the linked layout directly. Hyprlock reads it on the next launch.
+After editing `config/theme/phosphor.conf`, run `make theme`.
 
-| Edit | Apply |
-|---|---|
-| `config/theme/generators/fastfetch.sh` | `make theme-fastfetch` |
-| `config/theme/generators/hyprlock.sh` | `make theme-hyprlock` |
-
-Regeneration replaces `~/.config/fastfetch/config.jsonc` and
-`~/.config/hypr/hyprlock.conf` respectively.
+Fastfetch embeds exact RGB colours in its JSONC. Edit
+`config/theme/generators/fastfetch.sh` and run `make theme` to
+regenerate `~/.config/fastfetch/config.jsonc`.
 
 ## Pushing changes
 

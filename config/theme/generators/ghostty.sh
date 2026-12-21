@@ -26,5 +26,3 @@ palette = 13=#$ansi13
 palette = 14=#$ansi14
 palette = 15=#$ansi15
 EOF
-
-say "~/.config/ghostty/themes/phosphor" "ok"

@@ -7,7 +7,7 @@ config/gtk-4.0/
 config/kdeglobals
 config/zsh/
 config/fastfetch/
-config/hypr/hyprlock.conf
+config/hypr/hyprlock-theme.conf
 
 # Machine-specific
 config/hypr/monitors.lua

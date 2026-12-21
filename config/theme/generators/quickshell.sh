@@ -40,4 +40,3 @@ Singleton {
     readonly property bool hasGlyphs: Qt.fontFamilies().indexOf("$mono_font") !== -1
 }
 EOF
-say "~/.config/quickshell/Theme.qml" "ok"

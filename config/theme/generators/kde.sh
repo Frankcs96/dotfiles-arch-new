@@ -45,4 +45,3 @@ group "Complementary" "$bg_alt"  "$surface"  "$fg"  "$fg_dim"
 group "Header"        "$surface" "$surface2" "$fg"  "$fg_dim"
 } | write ~/.local/share/color-schemes/Phosphor.colors
 sed '/^Name=/d' ~/.local/share/color-schemes/Phosphor.colors | merge ~/.config/kdeglobals
-say "~/.config/kdeglobals" "ok"

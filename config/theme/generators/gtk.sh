@@ -47,5 +47,4 @@ for v in 3.0 4.0; do
   mkdir -p ~/.config/gtk-$v
   gtk_css | css ~/.config/gtk-$v/gtk.css
   gtk_ini | merge ~/.config/gtk-$v/settings.ini
-  say "~/.config/gtk-$v/{gtk.css,settings.ini}" "ok"
 done

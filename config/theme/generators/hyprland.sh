@@ -22,4 +22,3 @@ return {
     cursor_size  = "$cursor_size",
 }
 EOF
-say "~/.config/hypr/colors.lua" "ok"

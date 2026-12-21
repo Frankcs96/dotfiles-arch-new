@@ -20,4 +20,3 @@ PH=(
   cyan       '#$cyan'
 )
 EOF
-say "~/.config/zsh/colors.zsh" "ok"

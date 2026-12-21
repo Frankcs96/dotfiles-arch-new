@@ -1,9 +1,22 @@
+apply_interface_setting() {
+  local schema=org.gnome.desktop.interface key=$1 expected=$2 current status=failed
+  if current=$(gsettings get "$schema" "$key"); then
+    if [[ $current == "$expected" ]]; then
+      status=unchanged
+    elif gsettings set "$schema" "$key" "$expected" &&
+         current=$(gsettings get "$schema" "$key") && [[ $current == "$expected" ]]; then
+      status=updated
+    fi
+  fi
+  say "gsettings $key" "$status"
+}
+
 if command -v gsettings >/dev/null 2>&1; then
-  gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true
-  gsettings set org.gnome.desktop.interface icon-theme "$icon_theme" 2>/dev/null || true
-  gsettings set org.gnome.desktop.interface cursor-theme "$cursor_theme" 2>/dev/null || true
-  gsettings set org.gnome.desktop.interface cursor-size "$cursor_size" 2>/dev/null || true
-  say "gsettings color-scheme/icon/cursor" "ok"
+  # GSettings prints strings as quoted GVariants and integers as bare numbers.
+  apply_interface_setting color-scheme "'prefer-dark'"
+  apply_interface_setting icon-theme "'$icon_theme'"
+  apply_interface_setting cursor-theme "'$cursor_theme'"
+  apply_interface_setting cursor-size "$cursor_size"
 fi
 
 # ── cursor ────────────────────────────────────────────────────
@@ -19,7 +32,6 @@ if [ -n "$cursor_found" ]; then
   if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && command -v hyprctl >/dev/null 2>&1; then
     hyprctl setcursor "$cursor_theme" "$cursor_size" >/dev/null 2>&1 || true
   fi
-  say "cursor $cursor_theme" "ok"
 else
   say "cursor $cursor_theme" "not installed (yay -S bibata-cursor-theme-bin)"
 fi

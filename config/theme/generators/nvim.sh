@@ -33,4 +33,3 @@ return {
   },
 }
 EOF
-say "$NVIM_SITE/…/phosphor" "ok"

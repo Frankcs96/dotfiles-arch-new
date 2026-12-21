@@ -32,4 +32,3 @@ write "$BRAVE_THEME/manifest.json" <<EOF
   }
 }
 EOF
-say "${BRAVE_THEME/#$HOME/\~}" "ok"
