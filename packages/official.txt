@@ -33,3 +33,7 @@ zsh
 zsh-autosuggestions
 zsh-completions
 zsh-syntax-highlighting
+lazygit
+neovim
+pacman-contrib
+snapper

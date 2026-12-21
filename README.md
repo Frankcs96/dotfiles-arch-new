@@ -45,7 +45,8 @@ or pulling changes that add, move or remove files.
 | `./install.sh uninstall --dry-run` | Preview removal |
 | `make uninstall` | Remove recorded symlinks that still point at the installed sources |
 
-`ONLY` accepts `hypr`, `quickshell`, `ghostty`, `nvim`, `home`, `bin` and `theme`.
+`ONLY` accepts group names from the first column of `scripts/links.txt`.
+New groups work automatically. Installing just a new group creates its links without regenerating themes.
 The theme group generates all themes. For a link refresh without theme or
 desktop changes use `./install.sh --links-only`. The equivalent of `make diff`
 is `./install.sh --dry-run`. Previews do not render file contents.

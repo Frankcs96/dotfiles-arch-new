@@ -102,19 +102,21 @@ def doctor(selected):
 
 
 def main():
+    manifest = list(links())
+    groups = set(THEMES) | {group for group, _, _ in manifest}
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", nargs="?", default="install",
                         choices=["install", "diff", "doctor", "backup", "uninstall"])
     parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--only", choices=THEMES)
+    parser.add_argument("--only", choices=sorted(groups))
     parser.add_argument("--links-only", action="store_true", help="skip theme and desktop settings")
     args = parser.parse_args()
-    selected = {args.only} if args.only else set(THEMES)
+    selected = {args.only} if args.only else groups
     if args.action == "doctor":
         return doctor(selected)
     dry = args.dry_run or args.action == "diff"
     owned = json.loads(STATE.read_text()) if STATE.exists() else {}
-    desired = {path: (group, source) for group, source, path in links() if group in selected}
+    desired = {path: (group, source) for group, source, path in manifest if group in selected}
     if args.action == "backup":
         for path in [*desired, *settings(selected)]:
             if path.exists():
@@ -122,6 +124,9 @@ def main():
                 if not dry:
                     backup(path, copy=True)
         return
+    if not args.only:
+        # Clean up owned links even after the last row for a group is removed.
+        selected.update(group for group, _ in owned.values())
     if args.action == "uninstall":
         desired.clear()
     for group, source in desired.values():
@@ -164,7 +169,7 @@ def main():
         print("Configure Blueman tray")
         if not dry:
             subprocess.run(["bash", ROOT / "scripts/blueman.sh"], check=True)
-    if args.only != "bin":
+    if args.only in (None, "theme") or THEMES.get(args.only):
         targets = THEMES.get(args.only, [])
         print("Generate theme", *targets or ["all"], flush=True)
         if not dry:
