@@ -6,7 +6,6 @@ config/gtk-3.0/
 config/gtk-4.0/
 config/kdeglobals
 config/zsh/
-config/dunst/
 config/fastfetch/
 config/hypr/hyprlock.conf
 

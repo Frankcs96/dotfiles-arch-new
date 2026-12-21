@@ -1,102 +1,105 @@
-# dotfiles
+# Phosphor dotfiles
 
-Hyprland + Quickshell desktop on Arch, themed **Phosphor** — a dark palette with
-a muted phosphor-green accent. One file drives the colours of everything.
+Arch Linux desktop with Hyprland, Quickshell and a shared colour palette.
 
-## What's here
+## First install
 
-| Path | What it is |
-|---|---|
-| `config/theme/phosphor.conf` | **Single source of truth for all colours** |
-| `config/theme/apply.sh` | Generates every app's theme from that palette |
-| `config/hypr/hyprland.lua` | Hyprland (Lua config format) |
-| `config/hypr/monitors.example.lua` | Template for per-machine display layout |
-| `config/quickshell/` | Status bar + application launcher |
-| `config/ghostty/config` | Terminal |
-| `wallpapers/` | Wallpaper images, applied by `config/theme/set-wallpaper.sh` |
-| `home/.zshrc`, `home/.zprofile` | Shell |
-| `bin/screenshot` | Capture, annotate and copy screenshots |
-| `bin/sysupdate` | Snapshot, update and clean the system in one command |
-| `setup-snapshots.sh` | One-time setup for btrfs snapshots in the boot menu |
-| `install.sh` | Symlinks everything into place |
-
-Your live configs are **symlinks into this repo**. Editing
-`~/.config/hypr/hyprland.lua` edits `config/hypr/hyprland.lua` here — there is
-no copying step.
-
-Everything in `bin/` is symlinked into `~/.local/bin/`, so those scripts are on
-your PATH after `install.sh` runs.
-
----
-
-## Setting up a new machine
-
-### 1. Install the packages
-
-```bash
-sudo pacman -S --needed \
-  hyprland hyprlock quickshell ghostty dunst \
-  zsh zsh-completions zsh-autosuggestions zsh-syntax-highlighting \
-  papirus-icon-theme ttf-jetbrains-mono-nerd dolphin git fastfetch \
-  bluez bluez-utils blueman upower \
-  grim slurp wl-clipboard satty hyprpicker
-```
-
-### 2. Clone and install
+Start with Git, Make, Python and an AUR helper such as yay. Run these commands
+as your regular user. The package script uses sudo for pacman.
 
 ```bash
 git clone https://github.com/Frankcs96/dotfiles-arch-new ~/dotfiles
-~/dotfiles/install.sh
+cd ~/dotfiles
+make packages
+make diff
+make install
+make doctor
 ```
 
-`install.sh` symlinks every tracked file into place, backs up anything it
-replaces to `~/.dotfiles-backup/<timestamp>/`, seeds a machine-specific
-`monitors.lua`, and runs the theme generator. It is safe to re-run.
+The checkout can live anywhere. Keep it in place after installation because
+your live configuration links to it. Run `make install` again after moving it
+or pulling changes that add, move or remove files.
 
-### 3. Make zsh your login shell
+- `packages/official.txt` lists pacman dependencies. `packages/aur.txt` includes
+  Brave, the cursor theme and the Zsh vi plugin. Set `AUR_HELPER=paru` to use paru.
+- `make optional` installs the extra tools listed in `packages/optional.txt`.
+  Bootloader and snapshot setup is separate, as described below.
+- Use `chsh -s /usr/bin/zsh` for the login shell and
+  `sudo systemctl enable --now bluetooth` if you want Bluetooth.
+- Use `hyprctl monitors` to identify outputs, then edit
+  `~/.config/hypr/monitors.lua`. The installer seeds this file once.
+- Quickshell provides notifications. Disable any other running notification
+  service to avoid conflicts. Log out and back in after first setup.
 
-```bash
-chsh -s /usr/bin/zsh
-```
+## Daily commands
 
-### 4. Set up the displays
+| Command | Effect |
+|---|---|
+| `make diff` | Preview link changes and list planned theme and desktop actions |
+| `make install ONLY=hypr` | Install one group and generate its theme files |
+| `make backup` | Copy managed configs, linked content and monitor settings to a timestamped backup |
+| `make doctor` | Report missing dependencies, links, fonts, outputs and notification conflicts |
+| `make theme` | Regenerate all themes |
+| `make theme-ghostty` | Generate only the Ghostty theme |
+| `make reload` | Reload Hyprland and restart the default Quickshell instance |
+| `./install.sh uninstall --dry-run` | Preview removal |
+| `make uninstall` | Remove recorded symlinks that still point at the installed sources |
 
-`monitors.lua` is **not** tracked — every machine has different outputs. Find
-yours and edit the seeded file:
+`ONLY` accepts `hypr`, `quickshell`, `ghostty`, `nvim`, `home`, `bin` and `theme`.
+The theme group generates all themes. For a link refresh without theme or
+desktop changes use `./install.sh --links-only`. The equivalent of `make diff`
+is `./install.sh --dry-run`. Previews do not render file contents.
 
-```bash
-hyprctl monitors          # look at the output names, e.g. eDP-1, DP-2
-$EDITOR ~/.config/hypr/monitors.lua
-```
+## Where to edit
 
-If you skip this, Hyprland auto-detects your displays and everything still
-works — you just won't have workspaces pinned to specific monitors.
+| Path | Purpose |
+|---|---|
+| `scripts/links.txt` | Explicit group, source and destination for each link |
+| `config/hypr/hyprland.lua` | Main settings and module loading |
+| `config/hypr/{bindings,animations,autostart,rules}.lua` | Shortcuts, motion, startup and window rules |
+| `config/quickshell/` | Bar, widgets, panels, services and reusable components |
+| `config/theme/phosphor.conf` | Colours, fonts, icons, radius and spacing |
+| `config/theme/generators/` | One Bash generator per target |
+| `config/theme/templates/` | Fastfetch layout and Hyprlock behaviour with literal `@key@` placeholders |
+| `config/ghostty/config` | Terminal preferences, independent of theme generation |
+| `home/` and `bin/` | Login files, screenshot helper and system updater |
+| `wallpapers/default.png` | Hyprpaper and lock screen background |
 
-### 5. Wallpapers
+To add a file, add a row in `scripts/links.txt`, run `make diff` and
+`make install`, then commit the source and manifest together. Quickshell
+sources are grouped in the repo and linked into a single directory under
+`~/.config/quickshell` so QML types can reference each other directly.
+Run `qs` against the installed configuration.
 
-Wallpapers live in `wallpapers/` in this repo, so they come down with the
-clone and are identical on every machine. `default.png` is a symlink to the
-image actually in use — swapping wallpapers is re-pointing it:
+Replace `wallpapers/default.png` with a PNG or a relative symlink to one in
+the same folder. Restart Hyprpaper or log in again to see the new image.
 
-```bash
-cp ~/Downloads/whatever.png ~/dotfiles/wallpapers/
-ln -sfn whatever.png ~/dotfiles/wallpapers/default.png
-~/.config/theme/set-wallpaper.sh
-```
+## Backups and removal
 
-`default.<ext>` covers every monitor. To give one output its own image, name
-the file after the output instead — `DP-1.png` — which beats `default`. Both
-Hyprland startup and `apply.sh` run `set-wallpaper.sh`, so the choice sticks
-across reboots and theme re-applies.
+The installer moves conflicting files and links under
+`~/.dotfiles-backup/<timestamp>/`. Use `make backup` before major changes
+to save copies of linked content too. Restore individual files from the
+matching relative paths. For a destination that is still linked, remove
+the link before copying a standalone file back.
 
-These are real image files in git, so keep an eye on repo size: prefer one
-wallpaper per resolution you actually use over a whole collection.
+The installer records ownership in `~/.local/state/dotfiles/links.json`.
+It leaves replacement files, personal monitor settings, generated themes,
+desktop preferences, packages and backups in place on uninstall.
+GTK and KDE settings are merged by key. Put custom GTK CSS outside the
+Phosphor markers.
 
-### 6. Log out and back in
+## Editing Fastfetch and Hyprlock
 
-Needed for the login shell and for `QT_QPA_PLATFORMTHEME` to reach Qt apps.
+Edit the linked templates under `~/.config/theme/templates/`. From the
+repository root, regenerate the app you changed.
 
----
+| Edit | Apply |
+|---|---|
+| `~/.config/theme/templates/fastfetch` | `make theme-fastfetch` |
+| `~/.config/theme/templates/hyprlock` | `make theme-hyprlock` |
+
+Regeneration replaces `~/.config/fastfetch/config.jsonc` and
+`~/.config/hypr/hyprlock.conf` respectively.
 
 ## Pushing changes
 
@@ -124,50 +127,6 @@ gh auth setup-git                # use gh as the git credential helper
 ```
 
 After that, `git push` on its own is enough.
-
-### What NOT to commit
-
-Generated files are gitignored on purpose — they're rebuilt from
-`phosphor.conf`, so tracking them would let the palette drift out of sync with
-what it produces:
-
-```
-config/quickshell/Theme.qml      config/gtk-3.0/    config/kdeglobals
-config/hypr/colors.lua           config/gtk-4.0/    ~/.config/zsh/colors.zsh
-config/ghostty/themes/           config/hypr/monitors.lua   (machine-specific)
-~/.local/share/nvim/site/        (palette + symlinks to config/theme/nvim/)
-config/dunst/dunstrc             config/hypr/hyprlock.conf
-~/.local/share/phosphor/brave-theme/
-```
-
-If `git status` ever shows one of these, something is wrong with `.gitignore` —
-don't force-add it.
-
----
-
-## Pulling changes onto another machine
-
-```bash
-cd ~/dotfiles
-git pull
-```
-
-Then, depending on what changed:
-
-| What changed | What to run |
-|---|---|
-| An existing tracked file | Nothing — the symlink already points at it |
-| **New** files were added | `~/dotfiles/install.sh` (to link them) |
-| `phosphor.conf` (colours) | `~/.config/theme/apply.sh` |
-| `hyprland.lua` | `hyprctl reload` |
-| Quickshell `.qml` | Nothing — it hot-reloads |
-| `icon_theme` in the palette | `apply.sh`, then restart Quickshell: `pkill -x qs; setsid qs &` |
-| `.zshrc` | Open a new terminal, or `exec zsh` |
-
-When in doubt, `~/dotfiles/install.sh` is idempotent — re-running it links
-anything new and regenerates the theme.
-
----
 
 ## Updating and maintaining the system
 
@@ -236,7 +195,7 @@ $EDITOR ~/.config/theme/phosphor.conf   # change a hex value
 ```
 
 That one palette drives the Quickshell bar and launcher, Hyprland border
-colours and focus glow, the ghostty theme, the Neovim colorscheme, dunst
+colours and focus glow, the ghostty theme, the Neovim colorscheme, Quickshell
 notifications, the hyprlock lock screen, a Brave Origin theme, GTK 3/4
 stylesheets, the KDE colour scheme, and the fastfetch readout.
 
@@ -256,15 +215,15 @@ The Brave theme is generated as an unpacked extension. Load it once: open
 theme's reload icon on that page.
 
 The Neovim `phosphor` colorscheme (plus a matching lualine theme) is tracked
-Lua in `config/theme/nvim/`; `apply.sh` only generates its palette and links
-it all into `~/.local/share/nvim/site/`. The nvim config (a separate repo)
+Lua in `config/theme/nvim/`. The installer links
+it into `~/.local/share/nvim/site/`. The generator writes the palette. The nvim config (a separate repo)
 selects it with a fallback, so it still works on machines without these
 dotfiles. To tweak which colour a highlight group gets, edit
 `config/theme/nvim/lua/phosphor/init.lua`.
 
 Already-running apps keep their old colours: new terminal windows pick it up,
 Quickshell hot-reloads, `:colorscheme phosphor` reloads a running Neovim,
-`hyprctl reload` picks up new `radius`/`gap` values, dunst restarts on its own,
+`hyprctl reload` picks up new `radius`/`gap` values,
 and GTK/Qt apps need restarting.
 
 ---
@@ -324,6 +283,3 @@ Arrow keys mirror all the `hjkl` rows.
   Quickshell loads the icon it is gone, and the popup shows a missing-image
   checkerboard. The script posts its own notification with a stable icon path
   instead. Anything else that annotates with satty will hit the same thing.
-
-- **Restoring from a backup:** `install.sh` moves replaced files to
-  `~/.dotfiles-backup/<timestamp>/`, mirroring their paths under `$HOME`.

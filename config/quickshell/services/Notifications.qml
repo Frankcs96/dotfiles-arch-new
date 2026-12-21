@@ -6,7 +6,7 @@ import Quickshell.Io
 import Quickshell.Services.Notifications
 
 // The session's notification daemon (org.freedesktop.Notifications). Only one
-// process can own that name, so dunst must not be installed alongside it.
+// process can own that name, so only run one notification service.
 Singleton {
     id: root
 

@@ -1,0 +1,4 @@
+lazygit
+neovim
+pacman-contrib
+snapper

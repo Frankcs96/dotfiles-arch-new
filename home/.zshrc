@@ -31,14 +31,14 @@ bindkey '^[[1;5D' backward-word               # Ctrl+Left
 bindkey '^[[3~' delete-char
 
 # ---- aliases (ported from .bashrc) ----
-alias ls='exa -a --icons'
+command -v eza >/dev/null && alias ls='eza -a --icons'
 alias grep='grep --color=auto'
 alias ll='ls -lh'
 alias la='ls -lah'
 alias ..='cd ..'
 alias ...='cd ../..'
 alias lg='lazygit'
-alias lgd='lazygit -p "$HOME/dotfiles"'
+alias lgd='lazygit -p "${${:-$HOME/.zshrc}:A:h:h}"'
 
 # Type vim, get nvim. Falls back to real vim where nvim is not installed,
 # so this file stays portable to a machine that only has vim.
@@ -118,11 +118,11 @@ ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=$PH[overlay]"
 [[ -f /usr/share/zsh/plugins/zsh-vi-mode/zsh-vi-mode.plugin.zsh ]] \
   && source /usr/share/zsh/plugins/zsh-vi-mode/zsh-vi-mode.plugin.zsh
 
-eval "$(fnm env --use-on-cd --shell zsh)"
+command -v fnm > /dev/null && eval "$(fnm env --use-on-cd --shell zsh)"
 
 
 
 
 
 # opencode
-export PATH=/home/fcscode/.opencode/bin:$PATH
+export PATH="$HOME/.opencode/bin:$PATH"
