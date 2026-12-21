@@ -28,7 +28,7 @@ for d in ~/.local/share/icons ~/.icons /usr/share/icons; do
 done
 if [ -n "$cursor_found" ]; then
   mkdir -p ~/.local/share/icons/default
-  printf '[Icon Theme]\nInherits=%s\n' "$cursor_theme" | merge ~/.local/share/icons/default/index.theme
+  printf '[Icon Theme]\nInherits=%s\n' "$cursor_theme" | write ~/.local/share/icons/default/index.theme
   if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && command -v hyprctl >/dev/null 2>&1; then
     hyprctl setcursor "$cursor_theme" "$cursor_size" >/dev/null 2>&1 || true
   fi

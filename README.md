@@ -90,8 +90,11 @@ generated files directly.
 The installer records ownership in `~/.local/state/dotfiles/links.json`.
 It leaves replacement files, personal monitor settings, generated themes,
 desktop preferences and packages in place on uninstall.
-GTK and KDE settings are merged by key. Put custom GTK CSS outside the
-Phosphor markers.
+
+**Both `make install` and `make theme` overwrite the entire contents** of GTK 3
+and GTK 4 `settings.ini` and `gtk.css`, `~/.config/kdeglobals` and
+`~/.local/share/icons/default/index.theme` when the cursor theme is installed.
+Keep custom settings in the corresponding generators under `config/theme/generators/`.
 
 ## Editing Fastfetch and Hyprlock
 

@@ -49,9 +49,11 @@ def main():
         print("Conflict", path)
     if conflicts and not dry:
         sys.exit("Resolve conflicting paths before installing.")
+    created = removed = 0
     for path, source in desired.items():
         if path not in conflicts and not matches(path, source):
-            print("Link", path, "->", source)
+            print("Would create" if dry else "Create", path)
+            created += 1
             if not dry:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.symlink_to(source)
@@ -64,7 +66,8 @@ def main():
             if isinstance(source, list):
                 source = source[1]
             if matches(path, Path(source)):
-                print("Unlink", path)
+                print("Would remove" if dry else "Remove", path)
+                removed += 1
                 if not dry:
                     path.unlink()
             del owned[name]
@@ -73,6 +76,12 @@ def main():
         with tempfile.NamedTemporaryFile(mode="w", dir=STATE.parent, delete=False) as tmp:
             json.dump(owned, tmp, indent=2, sort_keys=True)
         os.replace(tmp.name, STATE)
+    unchanged = len(desired) - created - len(conflicts)
+    label = "Symlinks (preview)" if dry else "Symlinks"
+    summary = f"{label}: {unchanged} unchanged, {created} created, {removed} removed"
+    if conflicts:
+        summary += f", {len(conflicts)} conflicting"
+    print(summary, flush=True)
     if args.action == "uninstall":
         return
     if not os.path.lexists(MONITORS):

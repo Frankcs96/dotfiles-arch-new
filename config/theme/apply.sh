@@ -5,9 +5,7 @@ DIR="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
 REPO="$(cd "$DIR/../.." && pwd)"
 source "$DIR/phosphor.conf"
 
-write() { python3 "$DIR/output.py" write "$1"; }
-merge() { python3 "$DIR/output.py" ini "$1"; }
-css() { python3 "$DIR/output.py" css "$1"; }
+write() { python3 "$DIR/output.py" "$1"; }
 
 say() { printf '  %-54s %s\n' "$1" "$2"; }
 

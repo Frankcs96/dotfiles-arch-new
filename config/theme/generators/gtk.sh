@@ -28,7 +28,56 @@ cat <<EOF
 window, .background { color: #$fg; }
 entry, textview, .view { background-color: #$bg_alt; color: #$fg; }
 headerbar { background-color: #$surface; color: #$fg; }
-selection { background-color: #$accent; color: #$bg; }
+/* Text, list and sidebar rows, tree cells, and grid items. */
+selection,
+combobox modelbutton:hover,
+popover.menu modelbutton:hover,
+menuitem:hover,
+row:selected,
+.view:selected,
+gridview > child:selected,
+flowboxchild:selected {
+    background-image: none;
+    background-color: #$accent;
+    color: #$bg;
+}
+
+row:selected label,
+row:selected image,
+gridview > child:selected label,
+flowboxchild:selected label {
+    color: #$bg;
+}
+
+/* Filled volume tracks, level meters and active controls. */
+scale trough highlight,
+scale trough slider,
+progressbar trough progress,
+button.toggle:checked,
+check:checked,
+radio:checked {
+    background-image: none;
+    background-color: #$accent;
+    border-color: #$accent;
+    box-shadow: none;
+    color: #$bg;
+}
+scale trough slider {
+    border-color: #$bg;
+}
+scale trough slider:hover,
+scale trough slider:active {
+    box-shadow: 0 0 0 4px alpha(#$accent, 0.25);
+}
+
+/* The active notebook page uses an underline rather than :selected. */
+notebook > header > tabs > tab:checked {
+    box-shadow: inset 0 -3px #$accent;
+    color: #$accent;
+}
+scale:focus, button:focus, tab:focus, combobox:focus {
+    outline-color: #$accent;
+}
 EOF
 }
 
@@ -45,6 +94,6 @@ EOF
 
 for v in 3.0 4.0; do
   mkdir -p ~/.config/gtk-$v
-  gtk_css | css ~/.config/gtk-$v/gtk.css
-  gtk_ini | merge ~/.config/gtk-$v/settings.ini
+  gtk_css | write ~/.config/gtk-$v/gtk.css
+  gtk_ini | write ~/.config/gtk-$v/settings.ini
 done
