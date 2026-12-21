@@ -88,9 +88,6 @@ def main():
         print("Seed", MONITORS)
         if not dry:
             shutil.copyfile(ROOT / "config/hypr/monitors.example.lua", MONITORS)
-    print("Configure Blueman tray")
-    if not dry:
-        subprocess.run(["bash", ROOT / "scripts/blueman.sh"], check=True)
     print("Generate all themes", flush=True)
     if not dry:
         subprocess.run(["bash", ROOT / "config/theme/apply.sh"], check=True)

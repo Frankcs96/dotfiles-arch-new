@@ -4,16 +4,16 @@ import Quickshell
 import Quickshell.Services.SystemTray
 
 RowLayout {
+    id: tray
     spacing: 4
 
-    // An empty RowLayout child still costs the bar a spacing on each side, so
-    // with nothing in the tray this left a 12px hole between Bluetooth and
-    // volume where a 6px gap belongs. Hidden items are dropped from the
-    // layout entirely, which collapses it.
-    visible: SystemTray.items.values.length > 0
+    // BluetoothIndicator already represents Blueman. Collapse the tray
+    // when filtering leaves no icons so the bar adds no extra spacing.
+    readonly property var trayItems: SystemTray.items.values.filter(entry => entry.id !== "blueman")
+    visible: trayItems.length > 0
 
     Repeater {
-        model: SystemTray.items
+        model: tray.trayItems
 
         delegate: Rectangle {
             id: item
