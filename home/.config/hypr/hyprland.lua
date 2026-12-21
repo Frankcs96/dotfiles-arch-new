@@ -1,7 +1,7 @@
 -- Explicit --config paths can resolve through the repository symlink.
 package.path = os.getenv("HOME") .. "/.config/hypr/?.lua;" .. package.path
 
--- Colours come from config/theme/phosphor.conf via apply.sh
+-- Colours come from theme/phosphor.conf via apply.sh
 local colors = require("colors")
 
 ------------------

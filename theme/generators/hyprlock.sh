@@ -5,7 +5,7 @@ for ext in png jpg jpeg webp; do
 done
 
 write ~/.config/hypr/hyprlock-theme.conf <<EOF
-# Generated from config/theme/phosphor.conf
+# Generated from theme/phosphor.conf
 \$lock_wallpaper = ${LOCK_BG}
 \$lock_mono = ${mono_font}
 \$lock_font = ${font}

@@ -2,10 +2,37 @@
 # Regenerate every app's colours from phosphor.conf.
 set -euo pipefail
 DIR="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
-REPO="$(cd "$DIR/../.." && pwd)"
+REPO="$(cd "$DIR/.." && pwd)"
 source "$DIR/phosphor.conf"
 
-write() { python3 "$DIR/output.py" "$1"; }
+# Stage output beside its destination so replacement is atomic.
+write() (
+  local path=$1 label=$1 tmp
+  if [[ -L $path ]]; then
+    echo "Refusing to replace symlink: $path" >&2
+    exit 1
+  fi
+  if [[ $path == "$HOME/"* ]]; then label="~/${path#"$HOME/"}"; fi
+  mkdir -p -- "${path%/*}"
+  tmp=$(mktemp -- "${path%/*}/.theme.XXXXXXXX")
+  trap 'rm -f -- "$tmp"' EXIT
+  cat > "$tmp"
+  if [[ -e $path ]]; then
+    if cmp -s -- "$tmp" "$path"; then
+      say "$label" unchanged
+      exit 0
+    elif (( $? > 1 )); then
+      echo "Cannot compare $path" >&2
+      exit 1
+    fi
+    chmod --reference="$path" -- "$tmp"
+  elif [[ ! -s $tmp ]]; then
+    say "$label" unchanged
+    exit 0
+  fi
+  mv -fT -- "$tmp" "$path"
+  say "$label" updated
+)
 
 say() { printf '  %-54s %s\n' "$1" "$2"; }
 

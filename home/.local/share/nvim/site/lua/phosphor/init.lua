@@ -1,5 +1,5 @@
 -- Phosphor for Neovim, to match the desktop. Colours come from
--- phosphor.palette, which config/theme/apply.sh generates from
+-- phosphor.palette, which theme/apply.sh generates from
 -- phosphor.conf; this file only maps palette roles onto highlight groups.
 -- Set vim.g.phosphor_transparent = true to let the terminal show through.
 local M = {}

@@ -18,7 +18,7 @@ optional:
 	@./scripts/packages.sh optional
 
 theme:
-	@bash config/theme/apply.sh
+	@bash theme/apply.sh
 
 reload:
 	@hyprctl reload

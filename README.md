@@ -4,7 +4,7 @@ Arch Linux desktop with Hyprland, Quickshell and a shared colour palette.
 
 ## First install
 
-Start with Git, Make, Python and an AUR helper such as yay. Run these commands
+Start with Git, Make, Bash and an AUR helper such as yay. Run these commands
 as your regular user. The package script uses sudo for pacman.
 
 ```bash
@@ -15,9 +15,10 @@ make diff
 make install
 ```
 
-The checkout can live anywhere. Keep it in place after installation because
-your live configuration links to it. Run `make install` again after moving it
-or pulling changes that add, move or remove files.
+The Bash installer creates absolute symlinks to the checkout. Edits to linked
+files take effect when the application reloads them. Run `make install` after
+pulling changes that add links. If you move the checkout, run `make uninstall`
+**before moving it**, then `make install` from the new location.
 
 - `packages/official.txt` lists pacman dependencies. `packages/aur.txt` includes
   Brave, the cursor theme and the Zsh vi plugin. Set `AUR_HELPER=paru` to use paru.
@@ -34,41 +35,51 @@ or pulling changes that add, move or remove files.
 
 | Command | Effect |
 |---|---|
-| `make diff` | Preview link changes and list planned theme and desktop actions |
+| `make diff` | Preview new links, conflicts, monitor setup and the theme generation step |
 | `make theme` | Regenerate all themes |
 | `make reload` | Reload Hyprland and restart the default Quickshell instance |
 | `./install.sh uninstall --dry-run` | Preview removal |
-| `make uninstall` | Remove recorded symlinks that still point at the installed sources |
+| `make uninstall` | Remove matching symlinks that still point at the expected sources |
 
-The equivalent of `make diff`
-is `./install.sh --dry-run`. Previews do not render file contents.
+`make diff` and `./install.sh --dry-run` are equivalent. Neither runs the theme
+generators or previews individual theme files and desktop settings.
 
 ## Where to edit
 
 | Path | Purpose |
 |---|---|
-| `scripts/links.txt` | Repository source and destination for each link |
-| `config/hypr/hyprland.lua` | Main settings and module loading |
-| `config/hypr/{bindings,animations,autostart,rules}.lua` | Shortcuts, motion, startup and window rules |
-| `config/quickshell/` | Bar, widgets, panels, services and reusable components |
-| `config/theme/phosphor.conf` | Colours, fonts, icons, radius and spacing |
-| `config/theme/generators/` | One Bash generator per target |
-| `config/ghostty/config` | Terminal preferences, independent of theme generation |
-| `home/` and `bin/` | Login files, screenshot helper and system updater |
+| `home/` | Files to link at the same paths under `$HOME` |
+| `home/.config/hypr/hyprland.lua` | Main settings and module loading |
+| `home/.config/hypr/{bindings,animations,autostart,rules}.lua` | Shortcuts, motion, startup and window rules |
+| `home/.config/quickshell/` | Bar, widgets, panels, services and reusable components |
+| `theme/phosphor.conf` | Colours, fonts, icons, radius and spacing |
+| `theme/generators/` | One Bash generator per target |
+| `home/.config/ghostty/config` | Terminal preferences, independent of theme generation |
+| `home/` and `home/.local/bin/` | Login files, screenshot helper and system updater |
 | `wallpapers/default.png` | Hyprpaper and lock screen background |
 
-To add a file, add a row in `scripts/links.txt`, run `make diff` and
-`make install`, then commit the source and manifest together. Quickshell
-sources are grouped in the repo and linked into a single directory under
-`~/.config/quickshell` so QML types can reference each other directly.
-Run `qs` against the installed configuration.
+To add a program, put its configuration in the matching path under `home/`.
+For example, `home/.config/kitty/kitty.conf` links to `~/.config/kitty/kitty.conf`.
+Run `make diff`, then `make install`. Add the package to the appropriate list
+under `packages/` if you want it installed by the package scripts.
+
+The installer uses Git to discover tracked files and new, non-ignored files
+under `home/`. It links individual files, leaving other files in the same
+directory alone. It never imports files from your live configuration.
+Keep personal files outside the checkout. Files under `home/.local/share/`
+go to `$XDG_DATA_HOME`, which defaults to `~/.local/share`.
+
+If upgrading from the old manifest layout, run `make uninstall` from the old
+checkout before switching versions. Then run `make diff` and `make install`.
+If you already switched, check each conflict and move aside only the old
+links, including the former Quickshell `assets` directory link.
 
 Replace `wallpapers/default.png` with a PNG or a relative symlink to one in
 the same folder. Restart Hyprpaper or log in again to see the new image.
 
 ## Theme generator order
 
-Add `config/theme/generators/<app>.sh` and run `make theme`. Both
+Add `theme/generators/<app>.sh` and run `make theme`. Both
 `make theme` and `make install` discover generators automatically.
 
 1. `apply.sh` loads the palette from `phosphor.conf`.
@@ -82,36 +93,46 @@ shared setup, make that dependency explicit in `apply.sh` before the loop.
 
 ## Installation conflicts and removal
 
-Run `make diff` to see conflicting paths. Installation stops before linking
-if an existing file, directory or symlink occupies a required destination.
-Move conflicting paths aside before retrying. Theme generation replaces
-generated files directly.
+Run `make diff` before installing. A symlink pointing to the expected source
+counts as `unchanged`. Any other file, directory or symlink at that destination
+counts as a conflict. Resolve all conflicts before retrying. The installer
+checks the entire link list before creating any links.
 
-The installer records ownership in `~/.local/state/dotfiles/links.json`.
-It leaves replacement files, personal monitor settings, generated themes,
-desktop preferences and packages in place on uninstall.
+The installer keeps no history. **Only uninstall removes links.** It checks
+the files currently under `home/` and removes only symlinks pointing to their
+expected sources. If you rename or delete a file, remove its old symlink
+manually. Uninstall leaves personal monitor settings, replacement files,
+generated themes, desktop preferences and packages in place.
 
-**Both `make install` and `make theme` overwrite the entire contents** of GTK 3
-and GTK 4 `settings.ini` and `gtk.css`, `~/.config/kdeglobals` and
-`~/.local/share/icons/default/index.theme` when the cursor theme is installed.
-Keep custom settings in the corresponding generators under `config/theme/generators/`.
+### Generated files
+
+**Back up custom settings before running `make install` or `make theme`.**
+Both commands regenerate GTK 3 and GTK 4 `settings.ini` and `gtk.css`, plus
+`~/.config/kdeglobals`. If the cursor theme is installed, they also regenerate
+`~/.local/share/icons/default/index.theme`. Put lasting customisations in
+`theme/generators/`.
+
+The Bash `write` function in `theme/apply.sh` skips identical content
+and atomically replaces changed files, preserving existing permissions.
+It refuses to overwrite a symlink. This check happens during theme generation,
+so an error can leave earlier links and theme updates in place.
 
 ## Editing Fastfetch and Hyprlock
 
-Run `make install` to link `config/hypr/hyprlock.conf` and generate
+Run `make install` to link `home/.config/hypr/hyprlock.conf` and generate
 `~/.config/hypr/hyprlock-theme.conf`. If upgrading from the old generated
 layout, move the existing `~/.config/hypr/hyprlock.conf` aside first.
 Edit the linked layout directly. Hyprlock reads it on the next launch.
-After editing `config/theme/phosphor.conf`, run `make theme`.
+After editing `theme/phosphor.conf`, run `make theme`.
 
 Fastfetch embeds exact RGB colours in its JSONC. Edit
-`config/theme/generators/fastfetch.sh` and run `make theme` to
+`theme/generators/fastfetch.sh` and run `make theme` to
 regenerate `~/.config/fastfetch/config.jsonc`.
 
 ## Pushing changes
 
 Because your configs are symlinks, edit them wherever you normally would, then
-commit from the repo:
+commit from the repo. For generated files, edit the palette or generator first.
 
 ```bash
 cd ~/dotfiles
@@ -121,8 +142,6 @@ git add -A
 git commit -m "Bump gaps to 8, add SUPER+F fullscreen"
 git push
 ```
-
-Remote: <https://github.com/Frankcs96/dotfiles-arch-new> (private).
 
 ### On a machine that has never pushed
 
@@ -141,9 +160,9 @@ After that, `git push` on its own is enough.
 update goes wrong you can boot the snapshot straight from the limine menu.
 
 ```bash
-sudo sysupdate          # interactive: asks before removing orphans
-sudo sysupdate -y       # unattended
-sudo sysupdate --help   # all options
+sudo ~/.local/bin/sysupdate          # interactive: asks before removing orphans
+sudo ~/.local/bin/sysupdate -y       # also removes orphans without asking
+sudo ~/.local/bin/sysupdate --help   # all options
 ```
 
 It runs, in order: pre-flight checks (network, free space on `/` and the ESP,
@@ -169,12 +188,9 @@ That installs `pacman-contrib`, `reflector`, `snap-pac` and the AUR packages
 enables the timers, and generates the boot entries. **Reboot and confirm the
 limine menu shows a Snapshots section before relying on it.**
 
-Requirements: btrfs root with snapper configured, limine, and yay. The script
-checks all of this before changing anything.
-
-Each snapshot entry costs a kernel image on the ESP. `MAX_SNAPSHOT_ENTRIES` in
-`/etc/default/limine` caps how many appear — the setup script sets 5, or 3 if
-the ESP is tight.
+The setup script requires a Btrfs root with Snapper configured, Limine, an ESP
+mounted at `/boot` and yay. If `/etc/default/limine` contains
+`MAX_SNAPSHOT_ENTRIES`, the script sets it to 5, or 3 when ESP space is low.
 
 ---
 
@@ -199,24 +215,22 @@ user = "greeter"
 From the repository root, edit the palette and regenerate the theme.
 
 ```bash
-$EDITOR config/theme/phosphor.conf   # change a hex value
+$EDITOR theme/phosphor.conf   # change a hex value
 make theme                           # regenerate everything
 ```
 
 That one palette drives the Quickshell bar and launcher, Hyprland border
 colours and focus glow, the ghostty theme, the Neovim colorscheme, Quickshell
 notifications, the hyprlock lock screen, a Brave Origin theme, GTK 3/4
-stylesheets, the KDE colour scheme, and the fastfetch readout.
+stylesheets, the KDE colour scheme, Zsh colours and the Fastfetch readout.
 
 ### Text roles
 
-Three roles carry text, in descending emphasis: `fg` (primary), `fg_dim`
-(secondary) and `fg_faint` (hints, placeholders, captions). `overlay` is
-**not** one of them — at 1.98:1 against `bg` it is unreadable as text, and
-exists only for borders and hairlines. If something looks washed out, check
-whether it reached for `overlay` when it wanted `fg_faint`. Its `radius` and `gap` metrics are
-shared too: window rounding and gaps, bar panels, notifications and the lock
-screen all read them, so they stay in step.
+Use `fg` for primary text, `fg_dim` for secondary text and `fg_faint` for
+hints, placeholders and captions. Reserve `overlay` for borders and hairlines.
+
+The palette also defines `radius` and `gap`. Hyprland, bar panels, notifications
+and the lock screen share these settings.
 
 The Brave theme is generated as an unpacked extension. Load it once: open
 `brave://extensions`, turn on **Developer mode**, **Load unpacked**, and pick
@@ -224,11 +238,11 @@ The Brave theme is generated as an unpacked extension. Load it once: open
 theme's reload icon on that page.
 
 The Neovim `phosphor` colorscheme (plus a matching lualine theme) is tracked
-Lua in `config/theme/nvim/`. The installer links
+Lua in `home/.local/share/nvim/site/`. The installer links
 it into `~/.local/share/nvim/site/`. The generator writes the palette. The nvim config (a separate repo)
 selects it with a fallback, so it still works on machines without these
 dotfiles. To tweak which colour a highlight group gets, edit
-`config/theme/nvim/lua/phosphor/init.lua`.
+`home/.local/share/nvim/site/lua/phosphor/init.lua`.
 
 Already-running apps keep their old colours: new terminal windows pick it up,
 Quickshell hot-reloads, `:colorscheme phosphor` reloads a running Neovim,
@@ -245,14 +259,18 @@ Modifier is **SUPER**.
 |---|---|
 | `SUPER + Space` / `SUPER + R` | App launcher |
 | `SUPER + Q` | Terminal |
-| `SUPER + E` | File manager |
+| `SUPER + E` | Open Dolphin |
+| `SUPER + B` | Open Brave |
+| `SUPER + M` | Exit the Hyprland session |
 | `SUPER + C` | Close window |
 | `SUPER + Escape` | Lock screen |
 | `SUPER + V` | Toggle floating |
+| `SUPER + P` | Toggle pseudotiling |
 | `SUPER + T` | Toggle split direction |
 | `SUPER + h/j/k/l` | Move focus |
 | `SUPER + SHIFT + h/j/k/l` | Move window |
 | `SUPER + CTRL + h/j/k/l` | Resize window (40px, key-repeats) |
+| `SUPER + scroll` | Cycle through existing workspaces |
 | `SUPER + 1-7` | Switch workspace |
 | `SUPER + SHIFT + 1-7` | Send window to workspace |
 | `SUPER + S` / `SUPER + SHIFT + S` | Scratchpad / send to scratchpad |
@@ -286,7 +304,7 @@ Arrow keys mirror all the `hjkl` rows.
   plasma-integration needed. A partial `kdeglobals` does nothing on its own —
   Qt falls back to its light defaults for any key you omit.
 
-- **satty's own notifications are switched off** in `bin/screenshot`. satty
+- **satty's own notifications are switched off** in `home/.local/bin/screenshot`. satty
   writes its notification icon to a temp file and passes the path, then
   `--early-exit` kills it and GLib deletes that file — so by the time
   Quickshell loads the icon it is gone, and the popup shows a missing-image
