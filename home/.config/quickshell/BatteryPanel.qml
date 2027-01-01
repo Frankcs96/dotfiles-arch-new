@@ -64,7 +64,8 @@ PanelWindow {
     property int limit: 0
     property int preview: 0
     property bool failed: false
-    readonly property bool busy: readMode.running || readLimit.running || write.running
+    readonly property bool busy: readMode.running || readLimit.running || write.running || saveLimit.running
+    property int requestedLimit: 0
 
     function refresh() {
         readMode.running = true;
@@ -89,13 +90,20 @@ PanelWindow {
             onStreamFinished: {
                 root.limit = Number(text.trim()) || 0;
                 root.preview = 0;
+                if (root.requestedLimit) {
+                    if (root.limit === root.requestedLimit)
+                        saveLimit.running = true;
+                    else root.failed = true;
+                    root.requestedLimit = 0;
+                }
             }
         }
     }
 
-    function apply(args) {
+    function apply(args, newLimit = 0) {
         if (busy) return;
         failed = false;
+        requestedLimit = newLimit;
         write.command = ["sudo", "-n", "/usr/bin/tlp"].concat(args);
         write.running = true;
     }
@@ -104,8 +112,19 @@ PanelWindow {
         id: write
         onExited: code => {
             root.failed = code !== 0;
+            if (root.failed) root.requestedLimit = 0;
             root.refresh();
         }
+    }
+
+    // Save only after BAT0 reports the requested limit. The sudo rule
+    // restricts this edit to one percentage in the dedicated TLP file.
+    Process {
+        id: saveLimit
+        command: ["sudo", "-n", "/usr/bin/sed", "--sandbox", "-i",
+                  "/STOP_CHARGE_THRESH_BAT0=/cSTOP_CHARGE_THRESH_BAT0=" + root.limit,
+                  "/etc/tlp.d/99-quickshell.conf"]
+        onExited: code => root.failed = code !== 0
     }
 
     Rectangle {
@@ -183,7 +202,7 @@ PanelWindow {
                 onCanceled: root.preview = 0
                 onReleased: {
                     if (root.preview && root.preview !== root.limit)
-                        root.apply(["setcharge", "0", String(root.preview), "BAT0"]);
+                        root.apply(["setcharge", "0", String(root.preview), "BAT0"], root.preview);
                     else root.preview = 0;
                 }
 

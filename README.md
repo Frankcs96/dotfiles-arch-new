@@ -34,13 +34,28 @@ pulling changes that add links. If you move the checkout, run `make uninstall`
 ## Laptop battery menu
 
 Click the battery indicator to select a TLP power mode or drag the maximum
-charge slider. Releasing the slider runs `tlp setcharge 0 <percent> BAT0`
-on laptops that support a stop threshold with no start threshold. The change
-is temporary. TLP can restore the configured limit on restart or reboot.
+charge slider. Releasing the slider runs `tlp setcharge 0 <percent> BAT0`.
+Once BAT0 reports the selected limit, Quickshell updates the stop threshold
+in `/etc/tlp.d/99-quickshell.conf` directly. Enable TLP to restore the saved
+limit at boot. Charging while powered off depends on the laptop firmware.
 
-The menu uses `sudo -n` so it never prompts for a password. It needs
-passwordless access to `/usr/bin/tlp` for `performance`, `balanced`,
-`power-saver` and `setcharge 0 <percent> BAT0` only.
+On hardware that supports a zero start threshold, create the root-owned file
+with these two lines, choosing the initial stop percentage for your laptop.
+
+```ini
+START_CHARGE_THRESH_BAT0=0
+STOP_CHARGE_THRESH_BAT0=60
+```
+
+Check `tlp-stat -c` for conflicting overrides in `/etc/tlp.conf`. The widget
+uses `sudo -n`. Add the following rules with `visudo`, replacing `USERNAME`
+with the desktop user. The edit permission matches the exact GNU sed command
+and restricts the saved limit to 1–100 percent.
+
+```sudoers
+USERNAME ALL=(root) NOPASSWD: /usr/bin/tlp performance, /usr/bin/tlp balanced, /usr/bin/tlp power-saver, /usr/bin/tlp ^setcharge 0 ([1-9]|[1-9][0-9]|100) BAT0$
+USERNAME ALL=(root) NOPASSWD: /usr/bin/sed ^--sandbox -i /STOP_CHARGE_THRESH_BAT0=/cSTOP_CHARGE_THRESH_BAT0=([1-9]|[1-9][0-9]|100) /etc/tlp[.]d/99-quickshell[.]conf$
+```
 
 ## Daily commands
 
