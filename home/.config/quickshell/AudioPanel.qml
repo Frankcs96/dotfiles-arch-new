@@ -189,6 +189,11 @@ PanelWindow {
                 }
             }
 
+            EarWidget {
+                x: 14
+                width: body.width - 28
+            }
+
             SectionLabel { text: "Output device" }
 
             Repeater {

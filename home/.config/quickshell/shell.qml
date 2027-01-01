@@ -4,6 +4,9 @@ import QtQuick
 import Quickshell
 
 ShellRoot {
+    // Keep listening for docked case reports even before the audio panel opens.
+    readonly property var earMonitor: EarBattery
+
     Variants {
         model: Quickshell.screens
 
