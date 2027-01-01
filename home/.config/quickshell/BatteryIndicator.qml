@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.UPower
 
 // Bar indicator for the laptop battery. Hidden entirely on machines without
@@ -18,8 +19,48 @@ Rectangle {
 
     readonly property int percent: Math.max(0, Math.min(100,
         Math.round((battery?.percentage ?? 0) * 100)))
-    readonly property bool charging: battery?.state === UPowerDeviceState.Charging
-        || battery?.state === UPowerDeviceState.PendingCharge
+    // UPower can still report Charging after BAT0 stops at the charge limit.
+    FileView {
+        id: batteryStatus
+        path: "/sys/class/power_supply/BAT0/status"
+        printErrors: false
+    }
+
+    Process {
+        running: root.onLaptop
+        command: ["stdbuf", "-oL", "udevadm", "monitor", "--kernel", "--subsystem-match=power_supply"]
+        stdout: SplitParser {
+            onRead: line => {
+                if (line.startsWith("KERNEL")) batteryStatus.reload();
+            }
+        }
+    }
+
+    Connections {
+        target: BatteryPanel
+        function onLimitChanged() { afterLimitChange.restart(); }
+    }
+
+    // The controller can switch charging state after TLP returns without
+    // emitting another power_supply event. Check once after it settles.
+    Timer {
+        id: afterLimitChange
+        interval: 2000
+        repeat: false
+        onTriggered: batteryStatus.reload()
+    }
+
+    Connections {
+        target: root.battery
+        function onStateChanged() { batteryStatus.reload(); }
+        function onChangeRateChanged() { batteryStatus.reload(); }
+    }
+
+    readonly property bool charging: {
+        const status = batteryStatus.text().trim();
+        if (status && status !== "Unknown") return status === "Charging";
+        return battery?.state === UPowerDeviceState.Charging;
+    }
     readonly property bool full: battery?.state === UPowerDeviceState.FullyCharged
     readonly property bool low: !charging && !full && percent <= 15
     readonly property bool medium: !charging && !full && !low && percent <= 30
