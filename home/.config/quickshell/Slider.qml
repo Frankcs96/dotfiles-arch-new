@@ -8,6 +8,8 @@ Item {
     property color fillColor: Theme.accent
     property color trackColor: Theme.surface2
     signal moved(real value)
+    signal released()
+    signal canceled()
 
     implicitHeight: 16
 
@@ -32,6 +34,8 @@ Item {
         anchors.topMargin: -6
         anchors.bottomMargin: -6
         cursorShape: Qt.PointingHandCursor
+        onReleased: root.released()
+        onCanceled: root.canceled()
         onPressed: mouse => root.moved(Math.max(0, Math.min(1, mouse.x / width)))
         onPositionChanged: mouse => { if (pressed) root.moved(Math.max(0, Math.min(1, mouse.x / width))); }
     }

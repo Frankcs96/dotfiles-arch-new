@@ -70,7 +70,14 @@ Rectangle {
         + percentMetrics.advanceWidth + 27
     implicitHeight: 37
     radius: Theme.radius
-    color: "transparent"
+    color: hover.hovered || BatteryPanel.visible ? Theme.surface : "transparent"
+    HoverHandler { id: hover }
+
+    MouseArea {
+        anchors.fill: parent
+        cursorShape: Qt.PointingHandCursor
+        onClicked: BatteryPanel.toggle()
+    }
 
     Row {
         id: content

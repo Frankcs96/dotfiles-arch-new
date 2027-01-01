@@ -61,7 +61,7 @@ hl.layer_rule({
 })
 hl.layer_rule({
 	name = "blur-quick-panels",
-	match = { namespace = "^quickshell:(wifi|bluetooth|audio)-panel$" },
+	match = { namespace = "^quickshell:(wifi|bluetooth|audio|battery)-panel$" },
 
 	blur = true,
 	ignore_alpha = 0.1,

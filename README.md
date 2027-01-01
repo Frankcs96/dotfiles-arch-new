@@ -31,6 +31,17 @@ pulling changes that add links. If you move the checkout, run `make uninstall`
 - Quickshell provides notifications. Disable any other running notification
   service to avoid conflicts. Log out and back in after first setup.
 
+## Laptop battery menu
+
+Click the battery indicator to select a TLP power mode or drag the maximum
+charge slider. Releasing the slider runs `tlp setcharge 0 <percent> BAT0`
+on laptops that support a stop threshold with no start threshold. The change
+is temporary. TLP can restore the configured limit on restart or reboot.
+
+The menu uses `sudo -n` so it never prompts for a password. It needs
+passwordless access to `/usr/bin/tlp` for `performance`, `balanced`,
+`power-saver` and `setcharge 0 <percent> BAT0` only.
+
 ## Daily commands
 
 | Command | Effect |

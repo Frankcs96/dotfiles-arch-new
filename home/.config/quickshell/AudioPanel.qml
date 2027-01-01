@@ -166,7 +166,7 @@ PanelWindow {
                     }
                 }
 
-                VolumeSlider {
+                Slider {
                     anchors.left: outIcon.right
                     anchors.leftMargin: 12
                     anchors.right: outPct.left
